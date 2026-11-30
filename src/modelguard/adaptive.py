@@ -2,7 +2,9 @@
 
 import argparse
 import json
+import sqlite3
 import tomllib
+from contextlib import ExitStack
 from importlib.metadata import version as package_version
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -14,7 +16,7 @@ import mlflow
 import mlflow.sklearn
 import numpy as np
 
-from modelguard.adaptive_store import initialize, save_decision, set_job
+from modelguard.adaptive_store import initialize, operation_lock, save_decision, set_job
 from modelguard.data import sha256
 from modelguard.diagnostics import write_json
 from modelguard.drift import numerical_reference
@@ -67,6 +69,69 @@ def attempt(
     *,
     manual=False,
 ):
+    """Serialize local fitting and recover jobs whose process stopped before completion."""
+    with ExitStack() as locks:
+        try:
+            locks.enter_context(operation_lock(lifecycle.lock.with_suffix(".training.db")))
+        except sqlite3.OperationalError as exc:
+            if exc.sqlite_errorcode != sqlite3.SQLITE_BUSY:
+                raise
+            save_decision(
+                db,
+                run,
+                sequence,
+                "manual" if manual else "automatic",
+                "TRAINING_ALREADY_RUNNING",
+                {},
+            )
+            return model, profile
+        lifecycle.recover()
+        incomplete = db.execute(
+            "SELECT * FROM retraining_jobs WHERE status IN ('TRAINING','VALIDATING')"
+        ).fetchall()
+        for job in incomplete:
+            promotion = db.execute(
+                """SELECT id FROM lifecycle_operations
+                WHERE run=? AND sequence=? AND action='PROMOTION' AND status='APPLIED'""",
+                (job["run"], job["sequence"]),
+            ).fetchone()
+            recovered = json.loads(job["payload"])
+            if promotion:
+                recovered["operation"] = promotion["id"]
+            else:
+                recovered["error"] = "Interrupted before a completed promotion"
+            set_job(db, job["id"], "CHAMPION" if promotion else "FAILED", recovered)
+        if lifecycle.state()["version"] != str(model.version):
+            model, profile = lifecycle.active()
+        return _attempt(
+            db,
+            lifecycle,
+            model,
+            profile,
+            original,
+            train,
+            track_root,
+            config,
+            run,
+            sequence,
+            manual=manual,
+        )
+
+
+def _attempt(
+    db,
+    lifecycle,
+    model,
+    profile,
+    original,
+    train,
+    track_root,
+    config,
+    run,
+    sequence,
+    *,
+    manual=False,
+):
     mode = "manual" if manual else "automatic"
     started = perf_counter()
     with db:
@@ -94,8 +159,9 @@ def attempt(
     if selection.decision != "ELIGIBLE":
         return model, profile
 
-    payload = {**evidence, "algorithm": config["algorithm"], "git_revision": git_revision()}
+    payload = {**evidence, "algorithm": config["algorithm"]}
     try:
+        payload["git_revision"] = git_revision()
         exp = experiment(lifecycle.client, track_root, config["experiment"])
         with mlflow.start_run(experiment_id=exp, run_name=job) as logged:
             payload["mlflow_run_id"] = logged.info.run_id
@@ -213,7 +279,10 @@ def attempt(
         )
         set_job(db, job, "FAILED", payload)
         lifecycle.recover()
-        if lifecycle.state()["version"] != str(model.version):
+        current = lifecycle.state()["version"]
+        if current != lifecycle.alias():
+            raise RuntimeError("Serving state and alias differ after job failure") from exc
+        if current != str(model.version):
             return lifecycle.active()
         return model, profile
 
@@ -227,8 +296,11 @@ def inspect_rows(db, kind, run=None):
         "active": "adaptive_state",
     }
     table = tables[kind]
+    if run and kind not in {"jobs", "decisions", "history"}:
+        raise ValueError("The selected lifecycle view cannot be filtered by run")
     rows = db.execute(
-        f"SELECT * FROM {table}" + (" WHERE run=?" if run else ""), (run,) if run else ()
+        f"SELECT * FROM {table}" + (" WHERE run=?" if run else "") + " ORDER BY rowid",
+        (run,) if run else (),
     )
     return [
         {key: json.loads(value) if key == "payload" else value for key, value in dict(row).items()}
@@ -238,11 +310,21 @@ def inspect_rows(db, kind, run=None):
 
 def compare_runs(db, static, adaptive):
     def runs(run):
-        return db.execute("SELECT config FROM runs WHERE id=?", (run,)).fetchone()
+        row = db.execute(
+            "SELECT config,scenario,model_version,status FROM runs WHERE id=?", (run,)
+        ).fetchone()
+        if row is None or row["status"] != "completed":
+            raise ValueError("Comparison requires two completed simulation runs")
+        return row
 
-    left, right = (json.loads(runs(run)["config"]) for run in (static, adaptive))
+    a, b = runs(static), runs(adaptive)
+    left, right = (json.loads(row["config"]) for row in (a, b))
     if (
-        left["lineage"] != right["lineage"]
+        left.get("adaptive")
+        or not right.get("adaptive")
+        or a["scenario"] != b["scenario"]
+        or a["model_version"] != b["model_version"]
+        or left["lineage"] != right["lineage"]
         or left["config"]["simulation"] != right["config"]["simulation"]
     ):
         raise ValueError("Comparison requires equivalent input sequence and label policy")

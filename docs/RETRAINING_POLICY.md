@@ -1,0 +1,7 @@
+# Retraining policy
+
+The default policy requires a detected feature drift, prediction drift or performance degradation event in the last two logical batches. Warning events and standalone p-values are insufficient. Manual requests bypass the alert requirement and retain all label, quality, class, resource and validation requirements.
+
+Replay candidates may read only predictions and labels from the authorized adaptive run, at or before the current sequence. The SQL query enforces both the persisted label arrival and the configured delay. Synthetic scenarios and prior Day 3 runs are ineligible sources. Only stable or warning quality batches supply rows. The selector validates the exact feature contract again and deduplicates source-row identifiers within the run. Known quality failures defer all attempts at that boundary.
+
+The defaults require 1,800 available labels, at least 80% coverage of quality-eligible matured predictions, and at least 20 positives and 20 negatives per window. Up to 3,500 older eligible records form the bounded rolling fit window. The next 400 form the threshold calibration window and the last 600 form evaluation. The minimum fit size is 800. Earlier evaluation records may become training data for later jobs if their labels have already arrived. Every job records sorted source rows, class counts, max arrival, feature contract and content digests. There is a five-batch cooldown and a two-attempt cap per run. One job is allowed at a time with two fitting threads by default. [Configuration](../configs/retraining.toml)

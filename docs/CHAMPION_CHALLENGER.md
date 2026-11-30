@@ -1,0 +1,7 @@
+# Champion–challenger evaluation
+
+Both candidates score the same evaluation rows with their own preprocessing and thresholds. The default challenger is weighted Logistic Regression. Random Forest and XGBoost use the same Day 2 training factories and may be chosen in TOML. Preprocessing fits on the rolling fit window. The disjoint calibration window selects a fixed-grid threshold using balanced accuracy, then F1, then proximity of the flagged share to observed prevalence.
+
+Average Precision must improve by 0.02 absolute over the champion and exceed the same-window random-ranking prevalence by 0.02. Balanced accuracy must reach 0.55 and improve by 0.03. F1 must meet both the champion and always-positive baseline. Precision must exceed prevalence by 0.01, recall must reach 0.15, and 2–85% positives are permitted. The conservative schema, point-in-time lineage, load and inference equivalence, class support, sample size and p95 latency at most 100 ms are also required. These fixed engineering gates screen weak, near-universal flaggers. They do not define commercial readiness.
+
+The report includes majority and always-positive baselines, prevalence, Brier score, ROC-AUC, confusion matrices, predictions, artifact sizes, latencies and metric differences. Undefined metrics remain null. No significance or confidence claim is made. The evaluation segments are chronological development replay and may contain serial dependence. [Configuration](../configs/retraining.toml)

@@ -1,6 +1,6 @@
 # Architecture
 
-Day 1 implements official source verification, schema validation, profiling, partitioning and integrity verification. Day 2 adds a development-only partition reader, fold-local preprocessing, chronological threshold tuning, validation, SQLite-backed MLflow tracking, initial champion registration and a versioned Python inference interface. Day 3 pins the experimental champion and reference, simulates chronological replay, validates records before scoring, and persists distribution metrics, alerts and delayed-label performance in a separate SQLite database. Retraining, API and frontend remain planned.
+Day 1 implements official source verification, schema validation, profiling, partitioning and integrity verification. Day 2 adds a development-only partition reader, fold-local preprocessing, chronological threshold tuning, validation, SQLite-backed MLflow tracking, initial champion registration and a versioned Python inference interface. Day 3 pins the experimental champion and reference, simulates chronological replay, validates records before scoring, and persists distribution metrics, alerts and delayed-label performance in a separate SQLite database. Day 4 extends that monitoring database with point-in-time retraining, disjoint challenger evaluation, lifecycle decisions, and journaled MLflow alias and reference changes. The API and frontend remain planned.
 
 ```mermaid
 flowchart LR

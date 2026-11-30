@@ -31,3 +31,7 @@ Use the [training commands](docs/MODEL_TRAINING.md) to verify the two developmen
 ## Day 3 monitoring
 
 The [model diagnostics](docs/DAY_02_MODEL_DIAGNOSTICS.md) explain the weak experimental baseline and the decision to preserve its registry version. The [Day 3 execution report](docs/DAY_03_REPORT.md) includes reproduction commands and measured results for seven scenarios. See the [engine](docs/MONITORING_ENGINE.md), [drift methods](docs/DRIFT_DETECTION.md), [simulation](docs/STREAM_SIMULATION.md) and [policy](docs/MONITORING_POLICY.md) for the monitoring interfaces.
+
+## Day 4 adaptive retraining
+
+[Day 4 results and commands](docs/DAY_04_REPORT.md) cover the actual development replay, challenger outcomes and rollback. See the [engine](docs/SELF_HEALING_ENGINE.md), [retraining policy](docs/RETRAINING_POLICY.md), [comparison gates](docs/CHAMPION_CHALLENGER.md), [model lifecycle](docs/MODEL_LIFECYCLE.md) and [recovery](docs/ROLLBACK_AND_RECOVERY.md).
