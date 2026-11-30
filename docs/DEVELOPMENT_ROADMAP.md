@@ -1,0 +1,11 @@
+# Seven-day roadmap
+
+1. **Foundation.** Verify the environment, initialize Git and record engineering and design rules. Ingest the official dataset, profile it and verify chronological partitions plus holdout isolation. Accept with actual data, unit and fixture integration tests, lint, formatting and a local commit.
+2. **Training.** Use Day 1 partition and feature contracts for exploratory analysis, preprocessing, baseline and three model families. Select model and threshold on chronological validation, track measured outcomes in MLflow and register the initial champion. Verify reproducibility, artifact loading, feature exclusions and holdout isolation.
+3. **Monitoring.** Use the registered champion and historical replay. Implement numerical, categorical, prediction, data quality and verified performance monitoring. Test stable, gradual, sudden, categorical, corruption, performance and delayed-label scenarios.
+4. **Self-healing.** Use monitoring and delayed labels for eligibility, cooldown and resource gates. Evaluate on disjoint data. Test promotion, rejection, rollback, load failure and concurrency. Accept with one available champion and audited decisions.
+5. **API and dashboard.** Expose validated FastAPI health, prediction, monitoring, registry, experiment, job, rollback, simulation and event routes. Build six accessible Obsidian Emerald Chrome pages. Verify live controls, API errors and measured backend values.
+6. **Verification and packaging.** Build containers and Compose, configure GitHub Actions, and run integration and end-to-end tests including failure recovery. Verify frontend build, dependency checks and local startup.
+7. **Final evaluation.** Freeze policies and thresholds, compare static and adaptive replay, then evaluate the reserved holdout. Document measured outcomes and limitations, update the README, capture screenshots and prepare demonstration and career materials. Publish only after authorization.
+
+Each phase starts after explicit authorization. Complete applicable tests and actual execution, review tracked content, create a local checkpoint and provide a phase report before stopping. Any unverified acceptance criterion must be identified in the report.

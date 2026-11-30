@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.env
+data/
+artifacts/
+reports/generated/
+*.egg-info/
+*.db
+mlruns/
+node_modules/
+dist/
