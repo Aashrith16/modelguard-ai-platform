@@ -154,11 +154,16 @@ def test_persistence_labels_and_run_isolation(tmp_path, config, sample, setup):
 
 def test_stop_and_future_label_guard(tmp_path, config, sample, setup):
     model, lineage, profile = setup
-    stops = iter([False, True])
     with database(tmp_path / "monitor.db") as db:
-        result = run_simulation(
-            db, model, profile, sample, lineage, "natural", config, stop=lambda: next(stops)
-        )
+        progress = []
+
+        def stop():
+            progress.append(read_summary(db)[0])
+            return len(progress) == 2
+
+        result = run_simulation(db, model, profile, sample, lineage, "natural", config, stop=stop)
+        assert progress[0]["batches"] == 0 and progress[0]["total_batches"] == 3
+        assert progress[1]["batches"] == 1 and progress[1]["received"] == 4
         run = result["run_id"]
         assert result["status"] == "stopped" and result["pending"] == 4
         assert result["labels"] == 0
