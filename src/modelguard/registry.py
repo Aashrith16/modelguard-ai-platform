@@ -36,11 +36,13 @@ def experiment(client: MlflowClient, root: Path, name: str) -> str:
 
 def register_initial(client: MlflowClient, name: str, winner: dict, lineage: dict) -> dict:
     try:
-        active = client.get_model_version_by_alias(name, ALIAS)
+        registered = client.get_registered_model(name)
     except MlflowException as exc:
         if exc.error_code != "RESOURCE_DOES_NOT_EXIST":
             raise
-    else:
+        registered = None
+    if registered is not None and ALIAS in registered.aliases:
+        active = client.get_model_version_by_alias(name, ALIAS)
         return {"status": "existing", "version": active.version, "run_id": active.run_id}
     metadata = {
         "algorithm": winner["algorithm"],
