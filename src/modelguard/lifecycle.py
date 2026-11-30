@@ -133,6 +133,15 @@ class Lifecycle:
                 ref_id = row["reference"]
             else:
                 entity = self.client.get_model_version(self.name, target)
+                metadata = json.loads(entity.tags["modelguard.metadata"])
+                if metadata.get("shadow_mode") == "required":
+                    passed = self.db.execute(
+                        """SELECT 1 FROM shadow_sessions WHERE run=? AND candidate=?
+                        AND champion=? AND mode='required' AND status='SHADOW_PASSED'""",
+                        (run, target, expected),
+                    ).fetchone()
+                    if passed is None:
+                        raise ValueError("Candidate requires a passed prospective shadow session")
                 if entity.tags.get("lifecycle") != "APPROVED" or profile is None:
                     raise ValueError("Promotion requires an approved candidate and reference")
                 ref_id = profile["id"]

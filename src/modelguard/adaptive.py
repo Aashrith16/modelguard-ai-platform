@@ -27,6 +27,13 @@ from modelguard.monitor_store import database, encode, now, read_summary
 from modelguard.monitoring import frozen_model, load_reference, run_simulation
 from modelguard.registry import experiment, tracking
 from modelguard.retraining import assess, train_candidate
+from modelguard.shadow import (
+    evaluate_shadow,
+    initialize_shadow,
+    lineage_boundary,
+    shadow_batch,
+    start_shadow,
+)
 from modelguard.training import git_revision
 
 
@@ -200,6 +207,7 @@ def _attempt(
                 },
                 "job": job,
                 "simulation": run,
+                "shadow_mode": config.get("shadow_mode", "required"),
             }
             info = mlflow.sklearn.log_model(
                 fitted,
@@ -251,6 +259,8 @@ def _attempt(
             )
             approval = all(comparison["gates"].values())
             state = "APPROVED" if approval else "REJECTED"
+            if approval and metadata["shadow_mode"] == "required":
+                state = "SHADOW_PENDING"
             lifecycle.client.set_model_version_tag(
                 lifecycle.name, version.version, "lifecycle", state
             )
@@ -258,6 +268,10 @@ def _attempt(
             payload["reason"] = [key for key, value in comparison["gates"].items() if not value]
             payload["duration_seconds"] = perf_counter() - started
             set_job(db, job, "REJECTED", payload)
+            return model, profile
+        if config.get("shadow_mode", "required") == "required":
+            payload["duration_seconds"] = perf_counter() - started
+            set_job(db, job, "SHADOW_PENDING", payload)
             return model, profile
         updated = new_reference(original, candidate, train, comparison, version.run_id)
         operation = lifecycle.transition(
@@ -285,6 +299,107 @@ def _attempt(
         if current != str(model.version):
             return lifecycle.active()
         return model, profile
+
+
+class ProspectiveGate:
+    def __init__(self, db, lifecycle, train, original, settings):
+        self.db, self.lifecycle, self.train = db, lifecycle, train
+        self.original, self.settings = original, settings
+        self.session = self.model = self.job = None
+        initialize_shadow(db)
+
+    def observe(self, run, sequence, champion):
+        if self.session is None:
+            job = self.db.execute(
+                """SELECT id,payload FROM retraining_jobs WHERE run=? AND sequence<?
+                AND status='SHADOW_PENDING' ORDER BY sequence LIMIT 1""",
+                (run, sequence),
+            ).fetchone()
+            if job is None:
+                return
+            self.job = dict(job)
+            payload = json.loads(job["payload"])
+            version = payload["candidate_version"]
+            try:
+                if str(champion.version) != payload["champion_version"]:
+                    raise ValueError("Champion changed before shadow deployment")
+                self.model = self.lifecycle.load(version)
+                boundary = lineage_boundary(self.lifecycle.client, self.lifecycle.name, version)
+                self.session = start_shadow(
+                    self.db,
+                    run,
+                    version,
+                    champion.version,
+                    boundary,
+                    sequence,
+                    self.settings,
+                    mode="required",
+                )
+            except Exception as exc:
+                set_job(self.db, job["id"], "SHADOW_FAILED", {**payload, "shadow_error": str(exc)})
+                self.job = None
+                return
+        shadow_batch(self.db, self.session, self.model, sequence)
+
+    def decide(self, run, sequence, champion, profile):
+        if self.session is None:
+            return None
+        session = evaluate_shadow(self.db, self.session, sequence)
+        if session["status"] == "SHADOW_ACTIVE":
+            return champion, profile
+        payload = {**json.loads(self.job["payload"]), "shadow": session}
+        status = session["status"]
+        if status == "SHADOW_PASSED":
+            try:
+                if not all(payload["comparison"]["gates"].values()):
+                    raise ValueError("The original candidate gates are required")
+                entity = self.lifecycle.client.get_model_version(
+                    self.lifecycle.name, str(self.model.version)
+                )
+                updated = new_reference(
+                    self.original, self.model, self.train, payload["comparison"], entity.run_id
+                )
+                self.lifecycle.client.set_model_version_tag(
+                    self.lifecycle.name, entity.version, "lifecycle", "APPROVED"
+                )
+                operation = self.lifecycle.transition(
+                    "PROMOTION",
+                    self.model.version,
+                    "Original and prospective gates passed",
+                    lambda fit: verify_model(fit, self.train.iloc[:16]),
+                    expected=champion.version,
+                    profile=updated,
+                    run=run,
+                    sequence=sequence,
+                )
+                payload["operation"] = operation["id"]
+                status, champion, profile = "CHAMPION", self.model, updated
+            except Exception as exc:
+                status = "FAILED"
+                payload["shadow_error"] = str(exc)
+                self.lifecycle.recover()
+                champion, profile = self.lifecycle.active()
+        set_job(self.db, self.job["id"], status, payload)
+        self.session = self.model = self.job = None
+        return champion, profile
+
+    def finish(self, run, sequence):
+        if self.session is not None:
+            session = evaluate_shadow(self.db, self.session, sequence, finish=True)
+            payload = {**json.loads(self.job["payload"]), "shadow": session}
+            status = session["status"]
+            set_job(
+                self.db,
+                self.job["id"],
+                "SHADOW_DEFERRED" if status == "SHADOW_PASSED" else status,
+                payload,
+            )
+        with self.db:
+            self.db.execute(
+                "UPDATE retraining_jobs SET status='SHADOW_DEFERRED' WHERE run=? "
+                "AND status='SHADOW_PENDING'",
+                (run,),
+            )
 
 
 def inspect_rows(db, kind, run=None):
@@ -393,9 +508,20 @@ def main():
     parser.add_argument("--job")
     parser.add_argument("--reason")
     parser.add_argument("--report", type=Path)
+    parser.add_argument(
+        "--legacy",
+        action="store_true",
+        help="Reproduce Day 4 gates without prospective shadow evaluation",
+    )
+    parser.add_argument("--enhancements", type=Path, default=Path("configs/enhancements.toml"))
     args = parser.parse_args()
     with args.config.open("rb") as stream:
         config = tomllib.load(stream)
+    if args.legacy:
+        with Path("configs/retraining_legacy.toml").open("rb") as stream:
+            config.update(tomllib.load(stream))
+    if config.get("shadow_mode", "required") not in {"legacy", "required"}:
+        parser.error("Unknown shadow mode")
     with args.monitoring.open("rb") as stream:
         monitoring = tomllib.load(stream)
     if args.scenario == "delayed":
@@ -468,6 +594,12 @@ def main():
                         args.sequence,
                         manual=True,
                     )
+                    with db:
+                        db.execute(
+                            "UPDATE retraining_jobs SET status='SHADOW_DEFERRED' "
+                            "WHERE run=? AND sequence=? AND status='SHADOW_PENDING'",
+                            (args.run, args.sequence),
+                        )
                     result = inspect_rows(db, "decisions", args.run)[-1]
                 else:
                     source = "train" if args.scenario == "stable" else "replay"
@@ -476,10 +608,18 @@ def main():
                         if source == "train"
                         else monitoring_data(args.data, source)
                     )
-                    callback = None
+                    callback = gate = None
                     if args.command == "adaptive":
+                        if config.get("shadow_mode", "required") == "required":
+                            with args.enhancements.open("rb") as stream:
+                                shadow_settings = tomllib.load(stream)["shadow"]
+                            gate = ProspectiveGate(db, lifecycle, train, original, shadow_settings)
 
                         def callback(run, sequence, active, reference):
+                            if gate is not None:
+                                decision = gate.decide(run, sequence, active, reference)
+                                if decision is not None:
+                                    return decision
                             return attempt(
                                 db,
                                 lifecycle,
@@ -503,6 +643,8 @@ def main():
                         args.scenario,
                         monitoring,
                         adapt=callback,
+                        observe=gate.observe if gate else None,
+                        finish=gate.finish if gate else None,
                     )
                     result = {key: value for key, value in summary.items() if key != "performance"}
     if args.report:

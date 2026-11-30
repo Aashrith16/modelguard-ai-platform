@@ -1,0 +1,7 @@
+# Drift root cause diagnostics
+
+`diagnose` reads actual persisted feature comparisons for a run and batch. It decomposes numerical PSI into smoothed fixed-bin terms, retaining raw percentage-point changes for interpretation. It computes standard deviations from the stored reference values and the valid incoming prediction records. Distribution summaries retain means, medians, quantiles and observations beyond reference extrema. Categorical diagnostics use aligned supports and additive base-2 Jensen–Shannon divergence terms, with raw counts, percentage-point changes and unseen or absent flags.
+
+The report preserves per-method thresholds, sample sizes, severity, KS statistics and adjusted p-values where applicable. It offers within-feature contribution rankings and a separate version-matched SHAP importance rank. The methods use different scales, so their statistics are left separate. Label performance appears only when the original cohort's metric has arrived by the requested sequence. Comparisons include prevalence and a model-specific reference. A diagnostic summary identifies contributors and suggests investigation actions using deterministic templates. Distribution shifts and model importance alone do not establish a causal mechanism or initiate retraining.
+
+Run `python -m modelguard.enhancements drift` after the SHAP report to reproduce historical gradual age, categorical job and natural previous-contact diagnostics. Known test transformations are documented in the replay configuration. The historical natural causes are unknown.

@@ -9,7 +9,7 @@ ModelGuard AI demonstrates how a deployed binary classifier can be observed and 
 - Replay historical records, simulate delayed labels, expose statistical, prediction and performance drift, and track data quality and latency. Clearly label controlled scenarios.
 - Trigger retraining only when policies, data quality, available labels, resources and cooldown allow it. Compare on a disjoint chronological window and retain both accepted and rejected decisions.
 - Maintain one active champion, inventory archived and rejected versions, and support audited rollback after artifact and compatibility validation.
-- Expose a documented local REST API and six operational dashboard pages.
+- Expose a documented local REST API and seven operational dashboard pages.
 
 Run on Windows 11 using CPU and within 16 GB RAM. Use isolated reproducible dependencies, structured logs, safe concurrent state changes, and explicit unavailable states. Keep the application local and free of paid services. A public deployment would require authentication, authorization, rate limits and hardened infrastructure.
 

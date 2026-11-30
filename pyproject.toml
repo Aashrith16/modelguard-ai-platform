@@ -5,6 +5,7 @@ requires-python = ">=3.12,<3.13"
 
 [project.optional-dependencies]
 dev = ["pytest==8.3.5", "ruff==0.11.13"]
+explain = ["shap==0.51.0"]
 training = [
     "mlflow==3.5.1",
     "sqlalchemy==2.0.44",

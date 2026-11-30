@@ -35,3 +35,7 @@ The [model diagnostics](docs/DAY_02_MODEL_DIAGNOSTICS.md) explain the weak exper
 ## Day 4 adaptive retraining
 
 [Day 4 results and commands](docs/DAY_04_REPORT.md) cover the actual development replay, challenger outcomes and rollback. See the [engine](docs/SELF_HEALING_ENGINE.md), [retraining policy](docs/RETRAINING_POLICY.md), [comparison gates](docs/CHAMPION_CHALLENGER.md), [model lifecycle](docs/MODEL_LIFECYCLE.md) and [recovery](docs/ROLLBACK_AND_RECOVERY.md).
+
+## Day 4.1 advanced diagnostics
+
+The [checkpoint report](docs/DAY_04_1_REPORT.md) records version-specific [SHAP](docs/EXPLAINABLE_AI.md), prospective [shadow deployment](docs/SHADOW_DEPLOYMENT.md), opt-in [selective classification](docs/PREDICTION_UNCERTAINTY.md) and [drift diagnostics](docs/DRIFT_DIAGNOSTICS.md). The shadow stage is required for new adaptive promotions. The adaptive CLI's explicit `--legacy` option reproduces the original Day 4 gate policy.

@@ -1,4 +1,5 @@
 experiment = "modelguard-adaptive-retraining"
+shadow_mode = "required"
 algorithm = "logistic"
 seed = 42
 threads = 2

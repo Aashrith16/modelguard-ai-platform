@@ -240,7 +240,20 @@ def summarize_batch(db, run, sequence, items, modified, model, profile, policy, 
     return payload, pending
 
 
-def run_simulation(db, model, profile, frame, lineage, scenario, config, stop=None, *, adapt=None):
+def run_simulation(
+    db,
+    model,
+    profile,
+    frame,
+    lineage,
+    scenario,
+    config,
+    stop=None,
+    *,
+    adapt=None,
+    observe=None,
+    finish=None,
+):
     started = perf_counter()
     run = uuid4().hex
     original_reference = profile["id"]
@@ -288,6 +301,8 @@ def run_simulation(db, model, profile, frame, lineage, scenario, config, stop=No
                 results.append(batch)
                 pending[sequence] = labels
                 baselines[sequence] = profile["validation_baseline"]
+            if observe is not None:
+                observe(run, sequence, model)
             # The inference transaction commits before any labels are eligible.
             if sequence > delay:
                 with db:
@@ -310,6 +325,8 @@ def run_simulation(db, model, profile, frame, lineage, scenario, config, stop=No
         for cohort in sorted(pending):
             with db:
                 arrive(cohort, cohort + delay)
+    if finish is not None:
+        finish(run, len(results))
 
     with db:
         counts = Counter(

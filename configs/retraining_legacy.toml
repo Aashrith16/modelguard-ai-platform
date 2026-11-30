@@ -1,0 +1,2 @@
+# Explicit reproduction override. All other settings come from retraining.toml.
+shadow_mode = "legacy"

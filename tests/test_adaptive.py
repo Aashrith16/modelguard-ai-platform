@@ -2,6 +2,7 @@ import json
 import sqlite3
 import tomllib
 from pathlib import Path
+from types import SimpleNamespace
 
 import mlflow
 import mlflow.sklearn
@@ -9,8 +10,9 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from modelguard.adaptive import attempt, compare_runs, inspect_rows, verify_model
+from modelguard.adaptive import ProspectiveGate, attempt, compare_runs, inspect_rows, verify_model
 from modelguard.adaptive_store import initialize, operation_lock
+from modelguard.drift_diagnostics import diagnose
 from modelguard.features import CONSERVATIVE, monitoring_data
 from modelguard.lifecycle import Lifecycle
 from modelguard.modeling import build_model, fit, metrics
@@ -18,6 +20,7 @@ from modelguard.monitor_store import database, encode, now
 from modelguard.monitoring import reference_profile, run_simulation
 from modelguard.registry import experiment, load_champion, register_initial, tracking
 from modelguard.retraining import assess, eligible_rows, promotion_gates
+from modelguard.shadow import evaluate_shadow, shadow_batch, start_shadow
 
 NAME = "modelguard-lifecycle-fixture"
 
@@ -28,6 +31,7 @@ def settings():
         tomllib.loads(Path(f"configs/{name}.toml").read_text(encoding="utf-8"))
         for name in ("retraining", "monitoring")
     ]
+    adaptive["shadow_mode"] = "legacy"
     adaptive["policy"].update(
         min_labels=50,
         min_training_rows=20,
@@ -307,3 +311,127 @@ def test_training_and_registration_failures_preserve_champion(
     assert job["status"] == "FAILED"
     assert "injected retraining fault" in job["payload"]["error"]
     assert result["model"] == lifecycle.alias() == lifecycle.state()["version"] == "1"
+
+
+def test_required_shadow_precedes_promotion_and_isolates_failures(registry, settings):
+    db, lifecycle, root, initial, profile, train = registry
+    config, monitoring = settings
+    config["shadow_mode"] = "required"
+    policy = tomllib.loads(Path("configs/enhancements.toml").read_text(encoding="utf-8"))["shadow"]
+    policy.update(min_labels=30, min_windows=2, min_class=5, max_windows=4)
+    gate = ProspectiveGate(db, lifecycle, train, profile, policy)
+    observations = frame(180)
+    lineage = {"start": 100, "rows": 180, "sha256": "shadow-fixture"}
+
+    def adapt(run, sequence, model, ref):
+        if sequence == 4:
+            outcome = attempt(
+                db, lifecycle, model, ref, profile, train, root, config, run, sequence, manual=True
+            )
+            assert outcome[0].version == initial.version
+            assert inspect_rows(db, "jobs", run)[0]["status"] == "SHADOW_PENDING"
+            with pytest.raises(ValueError, match="prospective shadow session"):
+                lifecycle.transition(
+                    "PROMOTION",
+                    "2",
+                    "Try to bypass shadow",
+                    lambda m: None,
+                    expected="1",
+                    profile={"id": "unused", "model": {"version": "2"}},
+                    run=run,
+                    sequence=sequence,
+                )
+            return outcome
+        if sequence == 5:
+            evidence = evaluate_shadow(db, gate.session, sequence)
+            assert evidence["result"]["labels"] == 0
+        return gate.decide(run, sequence, model, ref) or (model, ref)
+
+    result = run_simulation(
+        db,
+        initial,
+        profile,
+        observations,
+        lineage,
+        "natural",
+        monitoring,
+        observe=gate.observe,
+        adapt=adapt,
+        finish=gate.finish,
+    )
+    assert result["model"] == lifecycle.alias() == "2"
+    job = inspect_rows(db, "jobs", result["run_id"])[0]
+    deployment = job["payload"]["shadow"]
+    assert deployment["result"]["labels"] == 40
+    assert job["status"] == "CHAMPION"
+    count = db.execute(
+        """SELECT count(*) FROM shadow_predictions s JOIN predictions p USING (run,record)
+        WHERE s.run=? AND s.champion_score=p.score AND s.source>=180""",
+        (result["run_id"],),
+    ).fetchone()[0]
+    assert count == deployment["result"]["predictions"] == 60
+    assert (
+        str(
+            db.execute(
+                "SELECT json_extract(payload,'$.model_version') FROM batches "
+                "WHERE run=? AND sequence=8",
+                (result["run_id"],),
+            ).fetchone()[0]
+        )
+        == "2"
+    )
+
+    candidate, _ = lifecycle.active()
+
+    def broken(frame):
+        raise ValueError("Injected scoring failure")
+
+    original_score = candidate.model.predict_proba
+    candidate.model.predict_proba = broken
+    failed = []
+
+    def observe(run, sequence, model):
+        if sequence == 1:
+            session = start_shadow(
+                db, run, candidate.version, model.version, -1, 1, policy, mode="diagnostic"
+            )
+            shadow_batch(db, session, candidate, sequence)
+            failed.append(evaluate_shadow(db, session, sequence))
+
+    other = run_simulation(
+        db, initial, profile, observations, lineage, "natural", monitoring, observe=observe
+    )
+    candidate.model.predict_proba = original_score
+    assert other["predictions"] == 180 and other["model"] == "1"
+    assert failed[0]["status"] == "SHADOW_FAILED"
+
+    duplicate = SimpleNamespace(
+        model=initial.model, version="identical", threshold=initial.threshold
+    )
+    gate_failures = []
+
+    def observe_same(run, sequence, model):
+        if sequence == 1:
+            gate_failures.append(
+                start_shadow(
+                    db, run, duplicate.version, model.version, -1, 1, policy, mode="diagnostic"
+                )
+            )
+        shadow_batch(db, gate_failures[0], duplicate, sequence)
+
+    same = run_simulation(
+        db, initial, profile, observations, lineage, "natural", monitoring, observe=observe_same
+    )
+    rejected = evaluate_shadow(db, gate_failures[0], same["batches"], finish=True)
+    assert rejected["status"] == "SHADOW_FAILED"
+    assert not rejected["result"]["gates"]["ap_gain"]
+    assert same["model"] == "1" and lifecycle.alias() == "2"
+
+    drifted = run_simulation(db, initial, profile, observations, lineage, "sudden", monitoring)
+    evidence = diagnose(
+        db, drifted["run_id"], 4, importance={"version": "1", "ranking": [{"feature": "age"}]}
+    )
+    age = next(row for row in evidence["features"] if row["feature"] == "age")
+    assert age["importance_rank"] == 1 and age["distributions"]["mean_change"] == 25
+    assert "percentage points" in age["summary"]
+    assert evidence["performance"]["status"] == "unverified"
