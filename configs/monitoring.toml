@@ -1,0 +1,35 @@
+[model]
+name = "modelguard-production"
+version = 1
+run_id = "1405c23f922746edafe924034e428d50"
+threshold = 0.4
+
+[reference]
+bins = 10
+
+[policy]
+min_batch = 100
+psi_warning = 0.10
+psi_drift = 0.25
+ks_alpha = 0.01
+ks_effect = 0.15
+js_warning = 0.05
+js_drift = 0.10
+score_psi_drift = 0.25
+quality_failure = 0.10
+sustained = 2
+min_labels = 100
+rolling_batches = 3
+balanced_accuracy_drop = 0.05
+
+[simulation]
+batch_size = 500
+seed = 42
+delay = 2
+pause_seconds = 0.0
+onset_batch = 4
+gradual_step = 3
+sudden_shift = 25
+mutation_fraction = 0.35
+label_availability = 1.0
+flush_labels = true

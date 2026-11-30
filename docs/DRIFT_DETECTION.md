@@ -1,0 +1,7 @@
+# Drift detection
+
+- Numerical PSI uses frozen reference quantile bins with duplicate edges collapsed, open tails and a dedicated narrow bin for constant reference values. Add 0.5 to each count, then normalize each histogram. Smoothing can create small nonzero PSI at unequal sample sizes even when proportions match.
+- Numerical comparisons also record asymptotic two-sample KS statistics, raw p-values and Benjamini–Hochberg adjusted p-values over numerical production features in the batch. Ties and serial dependence make p-values approximate. A corrected p-value can trigger a significant flag only with a minimum KS effect size. PSI thresholds are independent engineering heuristics.
+- Categorical comparisons align union support and report counts, unseen levels and base-2 Jensen–Shannon divergence. The square of SciPy's Jensen–Shannon distance is used. It handles zero frequencies without an expected-count requirement. Rare levels retain their empirical mass without pooling.
+- Prediction drift uses score PSI with reference-derived boundaries, alongside quantiles, predicted counts and threshold-positive rate. A shift in scores describes a distribution change. Performance requires labels.
+- Batches smaller than the configurable valid sample minimum retain processing and quality metrics. Drift is explicitly insufficient. Feature and score spikes need consecutive batches for detected alerts. An alert rearms after the streak breaks.

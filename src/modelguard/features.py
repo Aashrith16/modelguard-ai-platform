@@ -19,6 +19,16 @@ CONTRACTS = {"conservative": CONSERVATIVE, "full": FEATURES}
 def development_data(root: Path, name: str) -> tuple[pd.DataFrame, dict]:
     if name not in DEVELOPMENT:
         raise ValueError(f"Day 2 cannot access partition {name!r}")
+    return _verified_partition(root, name)
+
+
+def monitoring_data(root: Path, name: str) -> tuple[pd.DataFrame, dict]:
+    if name not in (*DEVELOPMENT, "replay"):
+        raise ValueError(f"Day 3 cannot access partition {name!r}")
+    return _verified_partition(root, name)
+
+
+def _verified_partition(root: Path, name: str) -> tuple[pd.DataFrame, dict]:
     path = partition_path(root, name)
     metadata = json.loads((root / "manifests" / "partitions.json").read_text(encoding="utf-8"))
     part = metadata["partitions"][name]

@@ -27,3 +27,7 @@ Python 3.12 is the supported version. Dataset preparation uses the standard libr
 ## Day 2 training and model registry
 
 Use the [training commands](docs/MODEL_TRAINING.md) to verify the two development partitions, generate training-only EDA, compare seven model and feature combinations, and load the initial champion from local MLflow. Read the [feature audit](docs/FEATURE_AUDIT.md), [MLflow setup](docs/MLFLOW_SETUP.md) and [Day 2 execution report](docs/DAY_02_REPORT.md) for the production input contract and measured results.
+
+## Day 3 monitoring
+
+The [model diagnostics](docs/DAY_02_MODEL_DIAGNOSTICS.md) explain the weak experimental baseline and the decision to preserve its registry version. The [Day 3 execution report](docs/DAY_03_REPORT.md) includes reproduction commands and measured results for seven scenarios. See the [engine](docs/MONITORING_ENGINE.md), [drift methods](docs/DRIFT_DETECTION.md), [simulation](docs/STREAM_SIMULATION.md) and [policy](docs/MONITORING_POLICY.md) for the monitoring interfaces.
