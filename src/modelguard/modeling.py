@@ -131,7 +131,7 @@ def probabilities(model: Pipeline, frame: pd.DataFrame) -> np.ndarray:
     return result[:, 1]
 
 
-def metrics(y: np.ndarray, scores: np.ndarray, threshold: float) -> dict:
+def metrics(y: np.ndarray, scores: np.ndarray, threshold: float | np.ndarray) -> dict:
     pred = scores >= threshold
     tn, fp, fn, tp = confusion_matrix(y, pred, labels=[0, 1]).ravel()
     both = np.unique(y).size == 2
@@ -148,7 +148,7 @@ def metrics(y: np.ndarray, scores: np.ndarray, threshold: float) -> dict:
         "positive_predictions": int(pred.sum()),
         "positive_prediction_rate": float(pred.mean()),
         "positive_prevalence": float(y.mean()),
-        "threshold": threshold,
+        "threshold": float(threshold) if np.ndim(threshold) == 0 else None,
         "samples": len(y),
     }
 

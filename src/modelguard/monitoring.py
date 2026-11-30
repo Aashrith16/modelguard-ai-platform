@@ -100,7 +100,13 @@ def evaluate_labels(db, run, cohort, arrival, policy, baseline, alerts):
             return None
         y = np.array([row["target"] for row in rows])
         scores = np.array([row["score"] for row in rows])
-        return metrics(y, scores, rows[0]["threshold"])
+        thresholds = {row["threshold"] for row in rows}
+        threshold = (
+            thresholds.pop()
+            if len(thresholds) == 1
+            else np.array([row["threshold"] for row in rows])
+        )
+        return metrics(y, scores, threshold)
 
     cohort_metrics = calculate(cohort_rows)
     rolling = calculate(window)
@@ -174,6 +180,8 @@ def summarize_batch(db, run, sequence, items, modified, model, profile, policy, 
     else:
         score_summary = None
     payload = {
+        "model_version": str(model.version),
+        "reference_id": profile["id"],
         "received": len(items),
         "valid": len(valid),
         "rejected": rejected_count,
@@ -232,9 +240,10 @@ def summarize_batch(db, run, sequence, items, modified, model, profile, policy, 
     return payload, pending
 
 
-def run_simulation(db, model, profile, frame, lineage, scenario, config, stop=None):
+def run_simulation(db, model, profile, frame, lineage, scenario, config, stop=None, *, adapt=None):
     started = perf_counter()
     run = uuid4().hex
+    original_reference = profile["id"]
     settings, policy = config["simulation"], config["policy"]
     delay = settings["delay"]
     alerts, perf_alerts = AlertState(policy["sustained"]), AlertState(policy["sustained"])
@@ -248,11 +257,11 @@ def run_simulation(db, model, profile, frame, lineage, scenario, config, stop=No
             scenario,
             "running",
             now(),
-            encode({"config": config, "lineage": lineage}),
+            encode({"config": config, "lineage": lineage, "adaptive": adapt is not None}),
         ),
     )
     db.commit()
-    pending, results, performance = {}, [], []
+    pending, results, performance, baselines = {}, [], [], {}
     released = 0
 
     def arrive(cohort, arrival):
@@ -263,9 +272,7 @@ def run_simulation(db, model, profile, frame, lineage, scenario, config, stop=No
         if count:
             event(db, run, arrival, "LABELS_RECEIVED", {"count": count, "cohort": cohort})
         performance.append(
-            evaluate_labels(
-                db, run, cohort, arrival, policy, profile["validation_baseline"], perf_alerts
-            )
+            evaluate_labels(db, run, cohort, arrival, policy, baselines[cohort], perf_alerts)
         )
 
     status = "completed"
@@ -280,10 +287,17 @@ def run_simulation(db, model, profile, frame, lineage, scenario, config, stop=No
                 )
                 results.append(batch)
                 pending[sequence] = labels
+                baselines[sequence] = profile["validation_baseline"]
             # The inference transaction commits before any labels are eligible.
             if sequence > delay:
                 with db:
                     arrive(sequence - delay, sequence)
+            if adapt is not None:
+                next_model, next_profile = adapt(run, sequence, model, profile)
+                if next_model.version != model.version:
+                    alerts.streaks.pop("@prediction", None)
+                    perf_alerts.streaks.clear()
+                model, profile = next_model, next_profile
             if settings["pause_seconds"]:
                 sleep(settings["pause_seconds"])
     except KeyboardInterrupt:
@@ -329,7 +343,8 @@ def run_simulation(db, model, profile, frame, lineage, scenario, config, stop=No
             "scenario": scenario,
             "synthetic": scenario in SYNTHETIC,
             "model": str(model.version),
-            "reference": profile["id"],
+            "reference": original_reference,
+            "final_reference": profile["id"],
             "lineage": lineage,
             "settings": settings,
             "batches": len(results),
