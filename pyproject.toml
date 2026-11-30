@@ -7,6 +7,7 @@ requires-python = ">=3.12,<3.13"
 dev = ["pytest==8.3.5", "ruff==0.11.13"]
 training = [
     "mlflow==3.5.1",
+    "sqlalchemy==2.0.44",
     "scikit-learn==1.7.2",
     "xgboost==3.0.5",
     "matplotlib==3.10.7",
