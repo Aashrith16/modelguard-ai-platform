@@ -1,0 +1,12 @@
+{
+  "age": 42,
+  "job": "technician",
+  "marital": "married",
+  "education": "professional.course",
+  "default": "no",
+  "housing": "yes",
+  "loan": "no",
+  "pdays": 999,
+  "previous": 0,
+  "poutcome": "nonexistent"
+}

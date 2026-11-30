@@ -11,15 +11,19 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -e ".[dev]"
 .\.venv\Scripts\python.exe -m modelguard.data
 .\.venv\Scripts\python.exe -m modelguard.data --verify
-.\.venv\Scripts\python.exe -m pytest
+.\.venv\Scripts\python.exe -m pytest tests/test_data.py
 .\.venv\Scripts\python.exe -m ruff check .
 .\.venv\Scripts\python.exe -m ruff format --check .
 ```
 
-Python 3.12 is the supported version. Dataset preparation uses the standard library. Pytest and Ruff are development extras. The first preparation downloads the official archive and checks its pinned SHA-256. Subsequent runs reuse the archive. Outputs include a JSON manifest and a dataset report under `data/manifests/`. See [dataset notes](docs/DATASET.md) for the feature contract and final evaluation access rules.
+Python 3.12 is the supported version. Dataset preparation uses the standard library. Pytest and Ruff are development extras. The first preparation downloads the official archive and checks its pinned SHA-256. Subsequent runs reuse the archive. Outputs include a JSON manifest and a dataset report under `data/manifests/`. The Day 1 verification command checks all partitions and belongs to dataset preparation. Use the Day 2 development-only command during model development. See the [dataset notes](docs/DATASET.md) for access rules.
 
 - [Project blueprint](docs/PROJECT_BLUEPRINT.md)
 - [Architecture](docs/ARCHITECTURE.md)
 - [Development roadmap](docs/DEVELOPMENT_ROADMAP.md)
 - [Design system](docs/DESIGN_SYSTEM.md)
 - [Day 1 report](docs/DAY_01_REPORT.md)
+
+## Day 2 training and model registry
+
+Use the [training commands](docs/MODEL_TRAINING.md) to verify the two development partitions, generate training-only EDA, compare seven model and feature combinations, and load the initial champion from local MLflow. Read the [feature audit](docs/FEATURE_AUDIT.md), [MLflow setup](docs/MLFLOW_SETUP.md) and [Day 2 execution report](docs/DAY_02_REPORT.md) for the production input contract and measured results.

@@ -1,6 +1,17 @@
 # Architecture
 
-Day 1 implements official source verification, schema validation, profiling, partitioning and integrity verification. All model, monitoring, service and user interface flows below describe planned components.
+Day 1 implements official source verification, schema validation, profiling, partitioning and integrity verification. Day 2 adds a development-only partition reader, fold-local preprocessing, chronological threshold tuning, validation, SQLite-backed MLflow tracking, initial champion registration and a versioned Python inference interface. Replay, monitoring, retraining, API and frontend remain planned.
+
+```mermaid
+flowchart LR
+  Train[Verified train partition] --> Fold[Expanding folds with fold-local pipelines]
+  Fold --> Tune[Select hyperparameters and threshold]
+  Tune --> Fit[Refit on initial training]
+  Validation[Verified validation partition] --> Compare[Evaluate and compare]
+  Fit --> Compare --> Tracking[(MLflow and SQLite)]
+  Compare --> Registry[Register eligible conservative champion]
+  Registry --> Predict[Load pinned version and apply stored threshold]
+```
 
 ## Overall system
 

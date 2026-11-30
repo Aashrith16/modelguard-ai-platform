@@ -20,7 +20,7 @@ Run on Windows 11 using CPU and within 16 GB RAM. Use isolated reproducible depe
 - MLflow tracks experiments and registers versions. SQLite stores lifecycle, replay and monitoring events. FastAPI, Pydantic and Uvicorn expose validated endpoints and job status.
 - React, TypeScript, Vite, Recharts, Lucide and local Inter Variable assets provide the dashboard. Pytest, Ruff, GitHub Actions and Docker Compose support verification and packaging.
 
-The data flow runs from official download to schema checks and chronological partitions. Training fits the initial model and preprocessing on training data, selects thresholds on validation, and registers artifacts. Replay predicts before receiving labels. Monitoring classifies changes and evaluates retraining eligibility. Candidate validation drives promotion or rejection and monitoring continues. See [architecture](ARCHITECTURE.md).
+The data flow runs from official download to schema checks and chronological partitions. Training fits the initial model and preprocessing on training data, tunes thresholds from chronological out-of-fold training scores, compares candidates on initial validation, and registers artifacts. Replay predicts before receiving labels. Monitoring classifies changes and evaluates retraining eligibility. Candidate validation drives promotion or rejection and monitoring continues. See [architecture](ARCHITECTURE.md).
 
 ## Evaluation
 
