@@ -10,7 +10,7 @@ docker compose -p modelguard-day6 up -d --wait
 docker compose -p modelguard-day6 ps
 ```
 
-Open the dashboard at http://localhost:8080 and API documentation at http://localhost:8000/docs. Nginx serves the compiled application and forwards `/api/` to the backend by service name. Both published ports bind to loopback. Set `MODELGUARD_WEB_PORT` or `MODELGUARD_API_PORT` before starting Compose to avoid host port conflicts.
+Open the dashboard at http://localhost:8080 and API documentation at http://localhost:8000/docs. Nginx serves the compiled application, its Inter license at `/licenses/Inter-OFL.txt`, and forwards `/api/` to the backend by service name. Both published ports bind to loopback. Set `MODELGUARD_WEB_PORT` or `MODELGUARD_API_PORT` before starting Compose to avoid host port conflicts. The final evaluator and original holdout are outside the image.
 
 The `modelguard-day6_state` named volume contains development data, MLflow tracking and artifacts, SQLite state, reference profiles and generated reports under `/state`. Use the same project name to reopen this volume. For another independent instance, set distinct host ports and choose another project name.
 

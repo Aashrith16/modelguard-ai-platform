@@ -20,4 +20,4 @@ $env:MODELGUARD_BASELINE = 'artifacts/day06/fresh/baseline.json'
 
 In another PowerShell window, enter `frontend` and run `npm ci`, then `npm run dev`. Use the dashboard at http://localhost:5173. Use a dedicated empty directory for first initialization. The bootstrap marker is written after model, reference and storage verification. Repeating the command verifies the initialized baseline. After a partial failure, preserve the failed state for diagnosis and initialize another empty directory.
 
-The earlier Windows tracking database and stored runs remain available through the [Day 5 setup](APPLICATION_SETUP.md). The fresh model has its own run ID and registry lineage.
+The earlier Windows tracking database and stored runs remain available through the [Day 5 setup](APPLICATION_SETUP.md). The fresh model has its own run ID and registry lineage. Final benchmark reproduction requires the original historical Windows artifacts and the authorized offline command. Ordinary initialization prepares development data only. See the [frozen final protocol](FINAL_EVALUATION_PROTOCOL.md) and [benchmark commands](FINAL_BENCHMARK_REPORT.md).
