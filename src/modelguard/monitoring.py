@@ -253,6 +253,7 @@ def run_simulation(
     adapt=None,
     observe=None,
     finish=None,
+    label_source=None,
 ):
     started = perf_counter()
     run = uuid4().hex
@@ -280,6 +281,12 @@ def run_simulation(
     def arrive(cohort, arrival):
         nonlocal released
         records = pending.pop(cohort, [])
+        if label_source is not None:
+            predictions = db.execute(
+                "SELECT record FROM predictions WHERE run=? AND cohort=? ORDER BY record",
+                (run, cohort),
+            ).fetchall()
+            records = [(row["record"], int(label_source(row["record"]))) for row in predictions]
         count = sum(release_label(db, run, key, arrival, label, delay) for key, label in records)
         released += count
         if count:
@@ -290,7 +297,14 @@ def run_simulation(
 
     status = "completed"
     try:
-        for sequence, items, modified in batches(frame, model.columns, lineage, scenario, settings):
+        for sequence, items, modified in batches(
+            frame,
+            model.columns,
+            lineage,
+            scenario,
+            settings,
+            external_labels=label_source is not None,
+        ):
             if stop is not None and stop():
                 status = "stopped"
                 break

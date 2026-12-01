@@ -7,7 +7,7 @@ SYNTHETIC = frozenset(("stable", "gradual", "sudden", "categorical", "quality"))
 MUTATED = SYNTHETIC - {"stable"}
 
 
-def batches(frame, columns, lineage, scenario, settings):
+def batches(frame, columns, lineage, scenario, settings, *, external_labels=False):
     rng = np.random.default_rng(settings["seed"])
     size = settings["batch_size"]
     if size <= 0:
@@ -22,7 +22,7 @@ def batches(frame, columns, lineage, scenario, settings):
         )
         sample = frame.iloc[indices]
         records = sample.loc[:, list(columns)].to_dict("records")
-        labels = sample["y"].eq("yes").tolist()
+        labels = [None] * len(sample) if external_labels else sample["y"].eq("yes").tolist()
         modified = 0
         if sequence >= settings["onset_batch"] and scenario in MUTATED:
             for row in records:
@@ -40,7 +40,11 @@ def batches(frame, columns, lineage, scenario, settings):
                 modified += 1
         batch = []
         for offset, (row, label) in enumerate(zip(records, labels, strict=True)):
-            eligible = scenario not in SYNTHETIC and rng.random() < settings["label_availability"]
+            eligible = (
+                label is not None
+                and scenario not in SYNTHETIC
+                and rng.random() < settings["label_availability"]
+            )
             batch.append(
                 (
                     start + offset,

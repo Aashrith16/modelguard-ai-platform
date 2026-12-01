@@ -1,0 +1,27 @@
+{
+  "adaptive_experiment": "modelguard-final-evaluation-day07",
+  "holdout_sha256": "e7858d9111b555ee7059f845463cccea3ed2afa98bbdf9ab472a8eebd06683b6",
+  "holdout_start": 37069,
+  "latency_samples": 128,
+  "model_uris": [
+    "models:/m-448e4fa089134950955f41e918b9d661",
+    "models:/m-1e147aba19394adb8b3b1da3a7053634"
+  ],
+  "reference_id": "6103ce2f0a78ab807b0bbf451ca8c0d9b9682823d29df368c16b73ffa9ec8d33",
+  "sha256": {
+    "artifacts/day02/runs/models/m-1e147aba19394adb8b3b1da3a7053634/artifacts/model.pkl": "34f0673a6fcf3794091de3221d3c4121c40e394113502b24e25ebcf78540481f",
+    "artifacts/day02/runs/models/m-448e4fa089134950955f41e918b9d661/artifacts/model.pkl": "f5cee6b6df8ac8f01d29234ec5e3eb6b56ee53e3a3b4ab69f063f66f7fc139e2",
+    "configs/data.toml": "539e4d9d32d21c7783d654a726e77c92254f83216fa1ec4902af1dd1951e0f50",
+    "configs/enhancements.toml": "9c0e9eeb6bf997914cb985efb840d70b529892be467edfba2a040cc0a811aeeb",
+    "configs/monitoring.toml": "6959a272627b65b24c57d57bbd003e05114259533ced57f9f0e984028c386f8c",
+    "configs/retraining.toml": "daaa085777f303ebd6a31d2392e1acc354795f8cb317a70f8433a1a8ea3e0423",
+    "configs/training.toml": "03d293c7b0604610a32c264475dd2ecd5e5a9313f9a5abd9fb1f40d54d4d2687",
+    "data/manifests/partitions.json": "70b2f1ee6c2c5c0b038b4e38d3ee62ce95aaae52f9e9a1bcf59d02eb944024e2",
+    "reports/generated/day03/reference.json": "50ae7544d68bf89de4af1ed4676e72c72494456d2c50899bae5ee17c74fc8bb4"
+  },
+  "version2": {
+    "run_id": "55a944f0cab340a1b465abd78072d12e",
+    "threshold": 0.6,
+    "version": 2
+  }
+}

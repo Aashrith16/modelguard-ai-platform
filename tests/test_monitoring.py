@@ -122,6 +122,35 @@ def test_replay_deterministic_and_partial(sample, config, setup):
     assert first[1][1][0][2]["age"] == 55
 
 
+def test_external_labels_requested_only_after_committed_predictions(
+    tmp_path, sample, config, setup
+):
+    model, lineage, profile = setup
+    path = tmp_path / "evaluation.db"
+    released = []
+
+    def target(record):
+        with sqlite3.connect(path) as reader:
+            predicted = reader.execute("SELECT count(*) FROM predictions").fetchone()[0]
+        assert predicted == len(sample)
+        released.append(record)
+        return int(sample.iloc[record]["y"] == "yes")
+
+    with database(path) as db:
+        run_simulation(
+            db,
+            model,
+            profile,
+            sample.drop(columns="y"),
+            lineage,
+            "natural",
+            config,
+            label_source=target,
+        )
+        assert db.execute("SELECT count(*) FROM labels WHERE arrival < 3").fetchone()[0] == 0
+    assert released == list(range(len(sample)))
+
+
 def test_sustained_alerts_rearm():
     state = AlertState(2)
     assert not state.update({"age": True})
