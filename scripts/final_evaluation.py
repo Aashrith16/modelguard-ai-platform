@@ -300,7 +300,7 @@ def main():
     artifact1 = client.get_model_version(monitor["model"]["name"], "1")
     artifact2 = client.get_model_version(monitor["model"]["name"], "2")
     if (
-        alias.version != "1"
+        str(alias.version) != "1"
         or (artifact1.source, artifact2.source) != tuple(lock["model_uris"])
         or profile["id"] != lock["reference_id"]
         or any(w["source_range"][1] >= lock["holdout_start"] for w in metadata["lineage"].values())
