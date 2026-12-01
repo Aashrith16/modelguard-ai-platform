@@ -8,6 +8,7 @@ from time import monotonic, sleep
 import pytest
 from fastapi.testclient import TestClient
 
+from modelguard import registry
 from modelguard.api import create_app
 from modelguard.web_service import DashboardService
 
@@ -47,11 +48,15 @@ def test_health_overview_and_registry(api):
     versions = api.get("/api/models").json()
     assert {"1", "2", "3"} <= {r["version"] for r in versions}
     assert api.get("/api/models/1/metrics").json()["metrics"]["f1"] >= 0
+    assert api.get("/api/models/999").status_code == 404
     assert (
         api.post("/api/models/3/rollback", json={"confirm": True, "reason": "fixture"}).status_code
         == 409
     )
     assert api.post("/api/models/2/rollback", json={"reason": "fixture"}).status_code == 422
+    assert (
+        api.post("/api/models/2/rollback", json={"confirm": True, "reason": " "}).status_code == 422
+    )
 
 
 def test_local_service_degradation_and_recovery(api, monkeypatch, tmp_path):
@@ -66,12 +71,17 @@ def test_local_service_degradation_and_recovery(api, monkeypatch, tmp_path):
         fault.setattr(service, "db_path", tmp_path)
         result = api.get("/api/system/health").json()
         assert result["services"]["SQLite"] == "unavailable"
+
+    def unavailable(*_args):
+        raise OSError("isolated artifact failure")
+
     with monkeypatch.context() as fault:
-
-        def missing_artifact(*_args):
-            raise OSError("isolated artifact failure")
-
-        fault.setattr(service, "explain", missing_artifact)
+        fault.setattr(service, "model_cache", None)
+        fault.setattr(registry, "load_version", unavailable)
+        assert api.get("/api/models/1").json()["artifact_status"] == "unavailable"
+        assert api.post("/api/predict", json=sample()).status_code == 503
+    with monkeypatch.context() as fault:
+        fault.setattr(service, "explain", unavailable)
         response = api.post("/api/explanations/local", json={"version": 1, "record": sample()})
         assert response.status_code == 503
         assert "isolated artifact failure" not in response.text
@@ -140,6 +150,7 @@ def wait_for_operation(api):
 
 def test_replay_worker_stop_conflict_and_holdout(api):
     assert api.post("/api/simulation/start", json={"scenario": "final_holdout"}).status_code == 422
+    assert api.post("/api/simulation/start", json={"batch_size": 1}).status_code == 422
     body = {"scenario": "stable", "batch_size": 500, "pause": 0.2}
     assert api.post("/api/simulation/start", json=body).status_code == 202
     assert api.post("/api/simulation/start", json=body).status_code == 409

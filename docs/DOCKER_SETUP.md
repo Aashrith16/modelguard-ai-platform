@@ -21,4 +21,22 @@ docker compose -p modelguard-day6 up -d --wait
 docker compose -p modelguard-day6 down
 ```
 
-`down` retains the volume. For a consistent offline backup, stop both services before copying the named volume. Restore to the same internal path `/state` because MLflow records absolute artifact URIs. See the [fresh install guide](FRESH_INSTALL.md) for isolated initialization.
+`down` retains the volume. For a consistent backup, stop both services before copying the named volume. The following PowerShell example writes an archive under the ignored local artifacts directory. Treat the archive as sensitive application state and restore trusted archives only.
+
+```powershell
+$backupDir = (New-Item -ItemType Directory -Force artifacts/docker-backup).FullName
+docker run --rm --mount type=volume,src=modelguard-day6_state,dst=/state,readonly --mount "type=bind,src=$backupDir,dst=/backup" modelguard-day6-backend tar -cf /backup/state.tar -C /state .
+```
+
+To restore, choose a new Compose project name with a fresh volume, such as `modelguard-restored`, and verify that the volume does not exist before creating it. Restore to the same internal path `/state` because MLflow records absolute artifact URIs.
+
+```powershell
+docker volume inspect modelguard-restored_state
+# Continue only if Docker reports that the volume does not exist.
+docker volume create modelguard-restored_state
+docker run --rm --mount type=volume,src=modelguard-restored_state,dst=/state --mount "type=bind,src=$backupDir,dst=/backup,readonly" modelguard-day6-backend tar -xf /backup/state.tar -C /state
+docker compose -p modelguard-restored build
+docker compose -p modelguard-restored up -d --wait
+```
+
+Verify health and the restored active model before relying on the restored state. For ordinary cleanup, use `docker compose down` without volume removal. See the [fresh install guide](FRESH_INSTALL.md) for independent initialization.

@@ -27,7 +27,13 @@ from modelguard.modeling import (
     select_champion,
     tune,
 )
-from modelguard.registry import experiment, load_champion, register_initial, tracking
+from modelguard.registry import (
+    experiment,
+    load_champion,
+    model_requirements,
+    register_initial,
+    tracking,
+)
 
 
 def targets(frame):
@@ -162,23 +168,7 @@ def train_models(root: Path, output: Path, tracking_root: Path, config: dict) ->
                     "features": list(result["features"]),
                     "threshold": result["validation"]["threshold"],
                 },
-                pip_requirements=[
-                    f"{package}=={version}"
-                    for package, version in (
-                        line.split("==", 1) for line in dependencies.splitlines() if "==" in line
-                    )
-                    if package.lower()
-                    in {
-                        "mlflow",
-                        "scikit-learn",
-                        "numpy",
-                        "scipy",
-                        "pandas",
-                        "xgboost",
-                        "cloudpickle",
-                        "joblib",
-                    }
-                ],
+                pip_requirements=model_requirements(),
             )
             result["model_uri"] = info.model_uri
             write_json(directory / "evaluation.json", result)

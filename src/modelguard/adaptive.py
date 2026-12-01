@@ -5,7 +5,6 @@ import json
 import sqlite3
 import tomllib
 from contextlib import ExitStack
-from importlib.metadata import version as package_version
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import perf_counter
@@ -25,7 +24,7 @@ from modelguard.lifecycle import Lifecycle
 from modelguard.modeling import probabilities
 from modelguard.monitor_store import database, encode, now, read_summary
 from modelguard.monitoring import frozen_model, load_reference, run_simulation
-from modelguard.registry import experiment, tracking
+from modelguard.registry import experiment, model_requirements, tracking
 from modelguard.retraining import assess, train_candidate
 from modelguard.shadow import (
     evaluate_shadow,
@@ -215,19 +214,7 @@ def _attempt(
                 serialization_format="cloudpickle",
                 code_paths=[str(Path(__file__).resolve().parent)],
                 metadata={"features": list(model.columns), "threshold": threshold},
-                pip_requirements=[
-                    f"{package}=={package_version(package)}"
-                    for package in (
-                        "mlflow",
-                        "cloudpickle",
-                        "scikit-learn",
-                        "numpy",
-                        "scipy",
-                        "pandas",
-                        "xgboost",
-                        "joblib",
-                    )
-                ],
+                pip_requirements=model_requirements(),
             )
             version = mlflow.register_model(info.model_uri, lifecycle.name)
             payload["candidate_version"] = str(version.version)

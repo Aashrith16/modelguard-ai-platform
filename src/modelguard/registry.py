@@ -2,6 +2,8 @@
 
 import json
 from dataclasses import dataclass
+from importlib.metadata import PackageNotFoundError
+from importlib.metadata import version as package_version
 from pathlib import Path
 from time import perf_counter
 
@@ -16,6 +18,15 @@ from modelguard.features import CONSERVATIVE
 from modelguard.modeling import probabilities
 
 ALIAS = "champion"
+
+
+def model_requirements() -> list[str]:
+    packages = ("mlflow", "cloudpickle", "scikit-learn", "numpy", "scipy", "pandas", "joblib")
+    try:
+        xgboost = f"xgboost-cpu=={package_version('xgboost-cpu')}"
+    except PackageNotFoundError:
+        xgboost = f"xgboost=={package_version('xgboost')}"
+    return [*(f"{package}=={package_version(package)}" for package in packages), xgboost]
 
 
 def tracking(root: Path) -> MlflowClient:
