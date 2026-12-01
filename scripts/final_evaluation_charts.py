@@ -11,7 +11,7 @@ from sklearn.metrics import precision_recall_curve
 BLACK, SILVER, EMERALD = "#08080A", "#C0C0C0", "#34D399"
 
 
-def charts(output, report, target, frozen_scores, static, adaptive):
+def charts(output, report, target, frozen_scores, matched_target, adaptive):
     plt.rcParams.update(
         {
             "figure.facecolor": BLACK,
@@ -89,7 +89,8 @@ def charts(output, report, target, frozen_scores, static, adaptive):
     for (name, scores), style in zip(
         [*frozen_scores.items(), ("Adaptive prequential", adaptive)], ("-", "--", ":"), strict=True
     ):
-        precision, recall, _ = precision_recall_curve(target, scores)
+        labels = matched_target if name == "Adaptive prequential" else target
+        precision, recall, _ = precision_recall_curve(labels, scores)
         ax.plot(recall, precision, style, label=name, color=EMERALD if style != "--" else SILVER)
     ax.axhline(float(target.mean()), color=SILVER, alpha=0.55, label="Random-ranking reference")
     ax.set(

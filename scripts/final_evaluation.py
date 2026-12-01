@@ -212,8 +212,10 @@ def simulate(path, champion, profile, data, lineage, label_source, monitor, adap
         }
     if (
         result["status"] != "completed"
-        or len(rows) != len(data)
-        or result["predictions"] != len(data)
+        or result["received"] != len(data)
+        or result["prediction_failures"]
+        or len(rows) != len(data) - result["rejected"]
+        or result["predictions"] != len(rows)
     ):
         raise ValueError("Incomplete matched evaluation population")
     if not (rows.arrival == rows.cohort + monitor["simulation"]["delay"]).all():
@@ -331,7 +333,7 @@ def main():
         b[["record", "source_row", "cohort", "target", "arrival"]]
     ):
         raise ValueError("Matched record identities or ground truth differ")
-    if not np.allclose(a.score, model_scores["Version 1"], rtol=0, atol=1e-12):
+    if not np.allclose(a.score, model_scores["Version 1"][a.record], rtol=0, atol=1e-12):
         raise ValueError("The static replay diverged from the frozen model")
     switched = b.version.astype(str) != str(champion.version)
     pooled = paired_metrics("pooled", a, b)
@@ -355,6 +357,11 @@ def main():
     benchmark = {
         "protocol_commit": args.protocol_commit,
         "rows": len(frame),
+        "matched_rows": len(a),
+        "quality_rejected_per_system": {
+            "static": static["rejected"],
+            "adaptive": adaptive["rejected"],
+        },
         "sha256": lineage["sha256"],
         "frozen": frozen,
         "random_ranking_average_precision": float(target.mean()),
@@ -399,6 +406,9 @@ def main():
         args.output / "prediction_comparison_summary.json",
         {
             "matched": len(a),
+            "received": len(frame),
+            "prediction_coverage": len(a) / len(frame),
+            "quality_rejected_per_system": benchmark["quality_rejected_per_system"],
             "different_classes": int((a["class"] != b["class"]).sum()),
             "different_scores": int((~np.isclose(a.score, b.score, atol=1e-12, rtol=0)).sum()),
             "versions_by_cohort": benchmark["versions_by_cohort"],
@@ -411,7 +421,7 @@ def main():
     write_csv(args.output / "cohort_metrics.csv", cohorts)
     from final_evaluation_charts import charts
 
-    charts(args.output, benchmark, target, model_scores, a.score, b.score)
+    charts(args.output, benchmark, target, model_scores, b.target, b.score)
     log("completed", rows=len(a), final_version=lifecycle["final_version"])
     print(encode({"rows": len(a), "windows": windows, "lifecycle": lifecycle}))
 
