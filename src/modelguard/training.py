@@ -86,9 +86,20 @@ def evaluate(name, contract, train, validation, config, directory):
 
 def git_revision() -> str:
     cwd = Path.cwd().resolve().as_posix()
-    return subprocess.check_output(
-        ["git", "-c", f"safe.directory={cwd}", "rev-parse", "HEAD"], text=True
-    ).strip()
+    try:
+        return subprocess.check_output(
+            ["git", "-c", f"safe.directory={cwd}", "rev-parse", "HEAD"],
+            text=True,
+            stderr=subprocess.DEVNULL,
+        ).strip()
+    except (OSError, subprocess.CalledProcessError):
+        import hashlib
+
+        digest = hashlib.sha256()
+        for module in sorted(Path(__file__).parent.glob("*.py")):
+            digest.update(module.name.encode())
+            digest.update(module.read_bytes())
+        return "source-sha256:" + digest.hexdigest()
 
 
 def train_models(root: Path, output: Path, tracking_root: Path, config: dict) -> dict:

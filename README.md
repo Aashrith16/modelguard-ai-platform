@@ -1,6 +1,16 @@
 # ModelGuard AI
 
-A local MLOps portfolio project for monitoring a model, validating retraining candidates, and safely switching production versions. Day 1 implements reproducible UCI Bank Marketing dataset preparation. Model training, monitoring, API and dashboard are scheduled in the roadmap.
+A local MLOps portfolio project for monitoring a model, validating retraining candidates, and safely switching production versions. The seven-page dashboard connects to FastAPI, SQLite, and a local MLflow registry.
+
+## Run the isolated Docker demo
+
+```powershell
+docker compose -p modelguard-day6 build
+docker compose -p modelguard-day6 run --rm --no-deps backend python -m modelguard.bootstrap --state /state --demo
+docker compose -p modelguard-day6 up -d --wait
+```
+
+Open the dashboard at http://localhost:8080 and API documentation at http://localhost:8000/docs. See the [Docker guide](docs/DOCKER_SETUP.md), [fresh install](docs/FRESH_INSTALL.md), [CI](docs/CI_CD.md), [security](docs/SECURITY_AND_LIMITATIONS.md), [testing](docs/TESTING_AND_RELIABILITY.md), [troubleshooting](docs/TROUBLESHOOTING.md), and [Day 6 execution report](docs/DAY_06_REPORT.md).
 
 ## Run Day 1 on Windows
 

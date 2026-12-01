@@ -59,6 +59,12 @@ def test_parse_preserves_order_and_unknown(source):
     assert data.profile(rows)["features"]["job"] == {"unknown": 40}
 
 
+def test_development_parser_does_not_parse_later_rows():
+    raw = csv_bytes([data.HEADER, row(), row(target="invalid")])
+    assert data.parse(raw, limit=1) == [row()]
+    assert data.parse(csv_bytes([data.HEADER, row()]) + b"\xff\n", limit=1) == [row()]
+
+
 def test_schema_and_feature_contract():
     with pytest.raises(ValueError, match="schema"):
         data.parse(csv_bytes([data.HEADER[:-1], row()[:-1]]))

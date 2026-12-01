@@ -39,8 +39,8 @@ class DashboardService:
     def __init__(self):
         self.db_path = Path(os.getenv("MODELGUARD_DB", "artifacts/day03/monitoring.db"))
         self.tracking_path = Path(os.getenv("MODELGUARD_TRACKING", "artifacts/day02"))
-        self.data = Path("data")
-        self.reports = Path("reports/generated")
+        self.data = Path(os.getenv("MODELGUARD_DATA", "data"))
+        self.reports = Path(os.getenv("MODELGUARD_REPORTS", "reports/generated"))
         self.monitoring = self.config("monitoring")
         self.retraining = self.config("retraining")
         self.enhancements = self.config("enhancements")
@@ -59,7 +59,10 @@ class DashboardService:
 
     @staticmethod
     def config(name):
-        return tomllib.loads(Path(f"configs/{name}.toml").read_text(encoding="utf-8"))
+        config = tomllib.loads(Path(f"configs/{name}.toml").read_text(encoding="utf-8"))
+        if name == "monitoring" and (override := os.getenv("MODELGUARD_BASELINE")):
+            config["model"] = json.loads(Path(override).read_text(encoding="utf-8"))
+        return config
 
     @contextmanager
     def db(self):

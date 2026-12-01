@@ -1,6 +1,7 @@
 """Prepare and verify chronological UCI Bank Marketing partitions."""
 
 import argparse
+import codecs
 import csv
 import hashlib
 import io
@@ -10,6 +11,7 @@ import statistics
 import tempfile
 import tomllib
 from collections import Counter
+from itertools import islice
 from pathlib import Path
 from urllib.error import URLError
 from urllib.request import urlopen
@@ -58,14 +60,17 @@ def extract_csv(data: bytes) -> bytes:
         return read_member(inner, (FILENAME, f"bank-additional/{FILENAME}"))
 
 
-def parse(data: bytes) -> list[tuple[str, ...]]:
-    reader = csv.reader(
-        io.StringIO(data.decode("utf-8-sig"), newline=""), delimiter=";", strict=True
+def parse(data: bytes, limit: int | None = None) -> list[tuple[str, ...]]:
+    lines = (
+        io.StringIO(data.decode("utf-8-sig"), newline="")
+        if limit is None
+        else codecs.iterdecode(io.BytesIO(data), "utf-8-sig")
     )
+    reader = csv.reader(lines, delimiter=";", strict=True)
     if tuple(next(reader, ())) != HEADER:
         raise ValueError("Source columns do not match the documented schema")
     rows = []
-    for index, row in enumerate(reader, 1):
+    for index, row in enumerate(reader if limit is None else islice(reader, limit), 1):
         if len(row) != len(HEADER) or any(not value.strip() for value in row):
             raise ValueError(f"Row {index}: invalid field count or blank value")
         if row[-1] not in {"yes", "no"}:
@@ -162,10 +167,12 @@ def profile(rows: list[tuple[str, ...]]) -> dict:
     }
 
 
-def prepare(root: Path, config: dict, *, verify: bool = False) -> dict:
+def prepare(root: Path, config: dict, *, verify: bool = False, development: bool = False) -> dict:
     source = config["source"]
     archive = root / "raw" / "uci-bank-marketing.zip"
     cached = archive.is_file()
+    if verify and development:
+        raise ValueError("Verify development partitions through the development loader")
     if verify and not cached:
         raise ValueError("Verification requires the cached official archive")
     if cached:
@@ -180,9 +187,11 @@ def prepare(root: Path, config: dict, *, verify: bool = False) -> dict:
     for key, actual in (("archive_sha256", archive_hash), ("csv_sha256", raw_hash)):
         if key in source and source[key] != actual:
             raise ValueError(f"Source integrity mismatch for {key}: {actual}")
-    rows = parse(raw)
-    if len(rows) != source["rows"]:
-        raise ValueError(f"Expected {source['rows']} rows, found {len(rows)}")
+    ranges = boundaries(source["rows"], config["partitions"])
+    expected = ranges["final_holdout"][0] if development else source["rows"]
+    rows = parse(raw, expected if development else None)
+    if len(rows) != expected:
+        raise ValueError(f"Expected {expected} rows, found {len(rows)}")
     summary = profile(rows)
     manifest = {
         "source": {
@@ -201,8 +210,10 @@ def prepare(root: Path, config: dict, *, verify: bool = False) -> dict:
         "profile": summary,
         "partitions": {},
     }
-    files = {root / "raw" / FILENAME: raw}
-    for name, (start, stop) in boundaries(len(rows), config["partitions"]).items():
+    files = {} if development else {root / "raw" / FILENAME: raw}
+    for name, (start, stop) in ranges.items():
+        if development and name == "final_holdout":
+            continue
         window = rows[start:stop]
         targets = counts(window)
         if min(targets.values()) == 0:
@@ -250,7 +261,7 @@ def prepare(root: Path, config: dict, *, verify: bool = False) -> dict:
             if not path.is_file() or path.read_bytes() != expected:
                 raise ValueError(f"Prepared output missing or inconsistent: {path}")
     else:
-        if not cached:
+        if not cached and not development:
             atomic_write(archive, payload)
         for path, expected in files.items():
             atomic_write(path, expected)

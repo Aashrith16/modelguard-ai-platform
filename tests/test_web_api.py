@@ -54,6 +54,30 @@ def test_health_overview_and_registry(api):
     assert api.post("/api/models/2/rollback", json={"reason": "fixture"}).status_code == 422
 
 
+def test_local_service_degradation_and_recovery(api, monkeypatch, tmp_path):
+    service = api.app.state.service
+    with monkeypatch.context() as fault:
+        fault.setattr(service, "tracking_path", tmp_path / "missing-registry")
+        result = api.get("/api/system/health").json()
+        assert result["services"]["MLflow tracking"] == "unavailable"
+        assert result["status"] == "degraded"
+        assert api.get("/health").status_code == 200
+    with monkeypatch.context() as fault:
+        fault.setattr(service, "db_path", tmp_path)
+        result = api.get("/api/system/health").json()
+        assert result["services"]["SQLite"] == "unavailable"
+    with monkeypatch.context() as fault:
+
+        def missing_artifact(*_args):
+            raise OSError("isolated artifact failure")
+
+        fault.setattr(service, "explain", missing_artifact)
+        response = api.post("/api/explanations/local", json={"version": 1, "record": sample()})
+        assert response.status_code == 503
+        assert "isolated artifact failure" not in response.text
+    assert api.post("/api/predict", json=sample()).status_code == 200
+
+
 def test_inference_validation_explanations_and_uncertainty(api):
     record = sample()
     predicted = api.post("/api/predict", json=record)

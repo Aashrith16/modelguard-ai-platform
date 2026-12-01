@@ -1,0 +1,22 @@
+services:
+  backend:
+    build: .
+    init: true
+    ports:
+      - "127.0.0.1:${MODELGUARD_API_PORT:-8000}:8000"
+    environment:
+      MODELGUARD_ORIGINS: "http://127.0.0.1:${MODELGUARD_WEB_PORT:-8080},http://localhost:${MODELGUARD_WEB_PORT:-8080}"
+    volumes:
+      - state:/state
+    stop_grace_period: 40s
+    restart: unless-stopped
+  frontend:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:${MODELGUARD_WEB_PORT:-8080}:8080"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+volumes:
+  state:

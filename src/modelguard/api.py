@@ -2,6 +2,7 @@
 
 import json
 import logging
+import os
 import platform
 import sqlite3
 from contextlib import asynccontextmanager
@@ -127,9 +128,16 @@ def create_app(service=None):
 
     app = FastAPI(title="ModelGuard AI", version="0.5.0", lifespan=lifespan)
     app.state.service = svc
+    origins = [
+        url.strip()
+        for url in os.getenv(
+            "MODELGUARD_ORIGINS", "http://127.0.0.1:5173,http://localhost:5173"
+        ).split(",")
+        if url.strip() and url.strip() != "*"
+    ]
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=["http://127.0.0.1:5173", "http://localhost:5173"],
+        allow_origins=origins,
         allow_methods=["GET", "POST"],
         allow_headers=["Content-Type"],
     )
@@ -138,11 +146,7 @@ def create_app(service=None):
     @app.middleware("http")
     async def timing(request, call_next):
         origin = request.headers.get("origin")
-        if request.method == "POST" and origin not in (
-            None,
-            "http://127.0.0.1:5173",
-            "http://localhost:5173",
-        ):
+        if request.method == "POST" and origin is not None and origin not in origins:
             return JSONResponse({"detail": "Origin is not permitted"}, status_code=403)
         start = perf_counter()
         response = await call_next(request)

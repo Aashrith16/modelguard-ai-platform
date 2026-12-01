@@ -1,0 +1,29 @@
+name: Container integration
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      COMPOSE_PROJECT_NAME: modelguard-ci
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.19.0'
+      - run: docker compose build
+      - run: docker compose run --rm --no-deps backend python -m modelguard.bootstrap --state /state --demo
+      - run: docker compose up -d --wait
+      - run: python scripts/container_smoke.py --output /tmp/before.json
+      - run: docker compose restart backend
+      - run: docker compose up -d --wait
+      - run: python scripts/container_smoke.py --previous /tmp/before.json
+      - working-directory: frontend
+        run: |
+          npm ci
+          npx playwright-core install --with-deps chromium
+          node tests/container-smoke.mjs
+      - if: always()
+        run: docker compose down

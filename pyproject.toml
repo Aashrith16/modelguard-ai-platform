@@ -17,7 +17,8 @@ training = [
     "mlflow==3.5.1",
     "sqlalchemy==2.0.44",
     "scikit-learn==1.7.2",
-    "xgboost==3.0.5",
+    "xgboost==3.0.5; sys_platform != 'linux'",
+    "xgboost-cpu==3.0.5; sys_platform == 'linux'",
     "matplotlib==3.10.7",
     "numpy>=2,<3",
     "pandas>=2.2,<3",
@@ -26,7 +27,7 @@ training = [
 ]
 
 [build-system]
-requires = ["setuptools>=75"]
+requires = ["setuptools==80.9.0"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
