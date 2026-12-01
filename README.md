@@ -39,3 +39,7 @@ The [model diagnostics](docs/DAY_02_MODEL_DIAGNOSTICS.md) explain the weak exper
 ## Day 4.1 advanced diagnostics
 
 The [checkpoint report](docs/DAY_04_1_REPORT.md) records version-specific [SHAP](docs/EXPLAINABLE_AI.md), prospective [shadow deployment](docs/SHADOW_DEPLOYMENT.md), opt-in [selective classification](docs/PREDICTION_UNCERTAINTY.md) and [drift diagnostics](docs/DRIFT_DIAGNOSTICS.md). The shadow stage is required for new adaptive promotions. The adaptive CLI's explicit `--legacy` option reproduces the original Day 4 gate policy.
+
+## Day 5 local dashboard
+
+Run the seven-page dashboard using the [Windows setup guide](docs/APPLICATION_SETUP.md). The application connects to the existing MLflow, SQLite, replay and on-demand explanation services. See the [API reference](docs/API_REFERENCE.md), [dashboard guide](docs/FRONTEND_GUIDE.md) and [execution report](docs/DAY_05_REPORT.md).

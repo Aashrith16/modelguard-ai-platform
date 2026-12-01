@@ -16,4 +16,4 @@ Charts use quiet neutral gridlines, silver context series and emerald highlights
 6. **Explainable AI.** On-demand local SHAP contributions, global importance, version comparison, actual output scale and representative sample size.
 7. **System Health.** Measured availability across API, SQLite, MLflow, registry, prediction, monitoring and retraining. Display runtime, errors, API latency and resource metrics where available.
 
-The brief describes a deep Obsidian shell, a sidebar, restrained frosted cards and professional charts for the approved overview. No separate dashboard reference image was supplied in this session.
+The Day 5 reference guided the sidebar, four Overview metrics, wide trend panel, lifecycle column and paired activity and registry panels. The dashboard uses stored cohort points and actual annotations. Native controls and chart series follow the same three families. Local screenshots are in `reports/generated/day05/screenshots/`.
