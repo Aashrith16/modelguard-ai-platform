@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { publicDemo } from './demo/mode'
 export type Row = Record<string, unknown>
 export type Metrics = { f1: number | null; average_precision: number | null; balanced_accuracy: number | null; precision: number | null; recall: number | null }
 export type Run = { id: string; scenario: string; status: string; batches: number; started: string; model_version: string }
@@ -8,6 +9,10 @@ export type Page<T> = { items: T[]; offset: number; limit: number }
 export type EventRow = { run: string; sequence: number; kind: string; subject: string; created: string }
 export type History = { sequence: number; measurement: Metrics | null; arrival: number | null; payload: { model_version?: string; reference_id?: string } }
 export async function request<T>(path: string, signal?: AbortSignal, body?: unknown): Promise<T> {
+  if (publicDemo) {
+    const { readRecorded } = await import('./demo/provider')
+    return readRecorded(path, body) as T
+  }
   const response = await fetch('/api' + path, body === undefined ? { signal } :
     { signal, method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
   if (!response.ok) {
@@ -30,7 +35,7 @@ export function useQuery<T>(path: string | null, interval = 0) {
       } catch (err) {
         if (!controller.signal.aborted) set({ path: path!, error: String(err instanceof Error ? err.message : err) })
       } finally {
-        if (!controller.signal.aborted && interval) timer = setTimeout(load, interval)
+        if (!controller.signal.aborted && interval && !publicDemo) timer = setTimeout(load, interval)
       }
     }
     void load()

@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: modelguard-ai-demo
+    runtime: static
+    branch: main
+    rootDir: frontend
+    buildCommand: npm ci && npm run build:demo
+    staticPublishPath: ./dist-demo
+    envVars:
+      - key: NODE_VERSION
+        value: 24.19.0
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    headers:
+      - path: /*
+        name: Content-Security-Policy
+        value: "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'"
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: no-referrer

@@ -1,3 +1,4 @@
+import { publicDemo, repository } from './demo/mode'
 import { Activity, BarChart3, CheckCircle2, Circle, Database, Layers, ListChecks, Target } from 'lucide-react'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
@@ -32,10 +33,10 @@ export function Overview({ refresh }: { refresh: number }) {
   const switchAt = history.data?.find((r,i,a) => i > 0 && r.payload.model_version && r.payload.model_version !== a[i-1].payload.model_version)
   return <QueryState {...q} retry={q.refresh}>{data && <>
     <div className="metric-grid">
-      <MetricCard title="Latest replay F1" value={fmt(data.measurement?.payload.cohort_metrics.f1)} context={data.measurement ? 'Replay cohort '+ data.measurement.cohort : 'Waiting for labels'} icon={<Target/>}/>
+      <MetricCard title={publicDemo ? "Recorded replay F1" : "Latest replay F1"} value={fmt(data.measurement?.payload.cohort_metrics.f1)} context={data.measurement ? 'Replay cohort '+ data.measurement.cohort : 'Waiting for labels'} icon={<Target/>}/>
       <MetricCard title="Predictions processed" value={fmt(data.prediction_count,0)} context="Across persisted replay runs" icon={<Database/>}/>
-      <MetricCard title="Active model" value={'v'+data.active.version} context={label(data.active.algorithm)+' · experimental'} icon={<Layers/>}/>
-      <MetricCard title="Infrastructure health" value={label(data.health)} context={'Simulation: '+(data.operation.kind === 'replay' ? label(data.operation.status) : 'Idle')} icon={<Activity/>} accent={data.health === 'healthy'}/>
+      <MetricCard title={publicDemo ? "Recorded champion" : "Active model"} value={'v'+data.active.version} context={label(data.active.algorithm)+' · experimental'} icon={<Layers/>}/>
+      {publicDemo ? <MetricCard title="Evidence source" value="Windows" context={<a className="text-link" href={repository}>Source and architecture</a>} icon={<Activity/>}/> : <MetricCard title="Infrastructure health" value={label(data.health)} context={'Simulation: '+(data.operation.kind === 'replay' ? label(data.operation.status) : 'Idle')} icon={<Activity/>} accent={data.health === 'healthy'}/>}
     </div>
     <div className="overview-top">
       <Panel title="Model Performance Over Time" icon={<BarChart3/>} description="Measured performance on labeled replay cohorts. Infrastructure status is shown separately.">
@@ -54,7 +55,7 @@ export function Overview({ refresh }: { refresh: number }) {
       </Panel>
     </div>
     <div className="overview-bottom">
-      <Panel title="Recent Activity" icon={<Activity/>}><QueryState {...stream} retry={stream.refresh}><EventTable items={stream.data?.items ?? []}/></QueryState><Link className="text-link" to="/health">View operational events</Link></Panel>
+      <Panel title="Recent Activity" icon={<Activity/>}><QueryState {...stream} retry={stream.refresh}><EventTable items={stream.data?.items ?? []}/></QueryState><Link className="text-link" to="/health">{publicDemo ? "View recorded events" : "View operational events"}</Link></Panel>
       <Panel title="Model Comparison" icon={<Layers/>} description="Registry metrics use version-specific evaluation windows"><QueryState {...versions} retry={versions.refresh}><Table heads={['Version','Algorithm','Evaluation F1','Status']} rows={models.map(m => [<Link to="/models">v{m.version}</Link>,label(m.algorithm),fmt(m.validation?.f1),<Badge value={m.active ? 'champion' : m.status ?? 'registered'} positive={m.active}/>])}/></QueryState></Panel>
     </div>
     <Panel title="Static vs. Adaptive Replay" description="Historical benchmark results from recorded aggregate artifacts.">

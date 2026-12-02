@@ -11,3 +11,4 @@ reports/generated/
 mlruns/
 node_modules/
 dist/
+dist-demo/

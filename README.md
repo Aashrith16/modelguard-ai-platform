@@ -2,6 +2,8 @@
 
 [GitHub repository](https://github.com/Aashrith16/modelguard-ai-platform) · [GitHub Actions](https://github.com/Aashrith16/modelguard-ai-platform/actions)
 
+The [static portfolio demo build](docs/PUBLIC_DEMO_GUIDE.md) lets visitors explore recorded benchmark, drift, lifecycle and SHAP evidence. Run the full local application for live predictions and model operations.
+
 Machine learning models can degrade when incoming data and outcomes move away from the training distribution. ModelGuard provides a local observability and retraining workflow that records predictions first, verifies performance when labels arrive, and keeps the serving model in place until a challenger passes independent checks.
 
 ![ModelGuard operations overview showing real development replay results](docs/assets/overview.webp)

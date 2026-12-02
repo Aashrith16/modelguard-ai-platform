@@ -2,6 +2,8 @@
 
 [ModelGuard AI source repository](https://github.com/Aashrith16/modelguard-ai-platform)
 
+[Portfolio demo build and walkthrough](PUBLIC_DEMO_GUIDE.md)
+
 ## Resume entry
 
 **ModelGuard AI — Self-Healing ML and Model Observability**
