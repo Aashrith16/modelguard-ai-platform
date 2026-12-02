@@ -141,7 +141,7 @@ npm --prefix frontend test
 docker compose config --quiet
 ```
 
-The Windows suite uses local historical state for seven API tests and skips those integration cases when that state is absent. Start the native services before the existing browser suite. Hosted GitHub Actions remains pending. [CI and test details](docs/CI_CD.md)
+The Windows suite uses local historical state for seven API tests and skips those integration cases when that state is absent. Start the native services before the existing browser suite. [Hosted workflow results](https://github.com/Aashrith16/modelguard-ai-platform/actions) · [CI and test details](docs/CI_CD.md)
 
 ## Limitations and future work
 
