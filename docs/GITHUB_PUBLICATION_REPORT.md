@@ -1,5 +1,7 @@
 # GitHub publication report
 
+This report records the legacy repository. The active source and CI are now maintained in [ModelGuard AI Platform](https://github.com/Aashrith16/modelguard-ai-platform).
+
 ## Repository
 
 - **Status:** Repository held private for Git author metadata remediation.
@@ -26,7 +28,7 @@ The README and aggregate results preserve the distinction between development re
 - Initial container integration passed image build, fresh initialization, API checks, persistence after restart and shutdown. Its Chromium step failed because Playwright 1.56.1 does not support Ubuntu 26.04. The follow-up changes only the smoke runner to Ubuntu 24.04.
 - Final engineering repository checks and final engineering container integration both passed before the metadata rewrite on the tree now identified by `84dc0623e452abdff0685b2e022c178e6b5d29e0`. Repository checks ran the 57-test Linux fixture suite. Container integration verified the image build, fresh registry, inference and SHAP, equivalence after restart, and seven Playwright Chromium routes.
 
-The two runner fixes changed workflow configuration only. See [current workflow runs](https://github.com/Aashrith16/modelguard-ai/actions) for verification of rewritten history.
+The two runner fixes changed workflow configuration only. The [legacy workflow records](https://github.com/Aashrith16/modelguard-ai/actions) belong to the private original repository.
 
 ## Local startup
 

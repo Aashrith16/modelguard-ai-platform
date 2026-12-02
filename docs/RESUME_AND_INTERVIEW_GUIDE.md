@@ -1,5 +1,7 @@
 # Resume and interview guide
 
+[ModelGuard AI source repository](https://github.com/Aashrith16/modelguard-ai-platform)
+
 ## Resume entry
 
 **ModelGuard AI — Self-Healing ML and Model Observability**
