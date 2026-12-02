@@ -3,7 +3,7 @@ import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { ReferenceLine } from 'recharts'
-import { fmt, label, request, useQuery } from './api'
+import { fmt, label, percent, request, useQuery } from './api'
 import type { EventRow, History, Metrics, Model, Operation, Page, RecordInput, Run } from './api'
 import { Badge, Empty, FeatureForm, Panel, QueryState, Select, Table, Trend, silver } from './ui'
 
@@ -20,7 +20,7 @@ export function Overview({ refresh }: { refresh: number }) {
   const q = useQuery<Summary>('/overview', refresh)
   const versions = useQuery<Model[]>('/models', refresh * 3)
   const stream = useQuery<Page<EventRow>>('/events?limit=5', refresh)
-  const comparisons = useQuery<{ context: string; pooled?: { static: Metrics; adaptive: Metrics }; improved_cohorts?: number; post_switch_cohorts?: number; cohorts: { cohort: number; static: { metrics: Metrics }; adaptive: { metrics: Metrics } }[] | null }>('/experiments/comparison')
+  const comparisons = useQuery<{ context: string; pooled?: { static: Metrics; adaptive: Metrics }; improved_cohorts?: number; post_switch_cohorts?: number; final_evaluation?: { frozen_rows: number; matched_rows: number; version1_roc_auc: number; version1_f1: number; always_positive_f1: number; f1_difference: number; average_precision_difference: number; promotions: number }; cohorts: { cohort: number; static: { metrics: Metrics }; adaptive: { metrics: Metrics } }[] | null }>('/experiments/comparison')
   const run = q.data?.measurement?.run ?? q.data?.latest_run?.id
   const history = useQuery<History[]>(run ? '/monitoring/history?run=' + run : null, refresh)
   const alerts = useQuery<Page<EventRow>>(run ? '/events?limit=200&run=' + run : null, refresh * 2)
@@ -32,15 +32,16 @@ export function Overview({ refresh }: { refresh: number }) {
   const switchAt = history.data?.find((r,i,a) => i > 0 && r.payload.model_version && r.payload.model_version !== a[i-1].payload.model_version)
   return <QueryState {...q} retry={q.refresh}>{data && <>
     <div className="metric-grid">
-      <MetricCard title="Latest observed F1" value={fmt(data.measurement?.payload.cohort_metrics.f1)} context={data.measurement ? 'Replay cohort '+ data.measurement.cohort : 'Waiting for labels'} icon={<Target/>}/>
+      <MetricCard title="Latest replay F1" value={fmt(data.measurement?.payload.cohort_metrics.f1)} context={data.measurement ? 'Replay cohort '+ data.measurement.cohort : 'Waiting for labels'} icon={<Target/>}/>
       <MetricCard title="Predictions processed" value={fmt(data.prediction_count,0)} context="Across persisted replay runs" icon={<Database/>}/>
       <MetricCard title="Active model" value={'v'+data.active.version} context={label(data.active.algorithm)+' · experimental'} icon={<Layers/>}/>
-      <MetricCard title="System health" value={label(data.health)} context={'Worker '+label(data.operation.status).toLowerCase()} icon={<Activity/>} accent={data.health === 'healthy'}/>
+      <MetricCard title="Infrastructure health" value={label(data.health)} context={'Simulation: '+(data.operation.kind === 'replay' ? label(data.operation.status) : 'Idle')} icon={<Activity/>} accent={data.health === 'healthy'}/>
     </div>
     <div className="overview-top">
-      <Panel title="Model Performance Over Time" icon={<BarChart3/>} description="Stored cohort measurements from historical replay">
+      <Panel title="Model Performance Over Time" icon={<BarChart3/>} description="Measured performance on labeled replay cohorts. Infrastructure status is shown separately.">
         <div className="control-row chart-controls"><Select label="Measure" value={measure} onChange={v => change(v as keyof Metrics)} options={[{value:'f1',label:'F1-score'},{value:'balanced_accuracy',label:'Balanced accuracy'},{value:'average_precision',label:'Average Precision'}]}/><span className="muted">{run ? 'Run '+run.slice(0,8) : 'No replay run'}</span></div>
-        <QueryState {...history} retry={history.refresh}><Trend data={metrics} series={[{ key:'value', name: label(measure) }]} marks={<>{drift && <ReferenceLine x={drift.sequence} label={{value:'Drift',fill:silver,position:'insideTop'}} stroke={silver} strokeDasharray="3 5"/>}{switchAt && <ReferenceLine x={switchAt.sequence} label={{value:'Model switch',fill:silver,position:'insideTop'}} stroke={silver}/>}</>}/></QueryState>
+        <QueryState {...history} retry={history.refresh}><Trend data={metrics} series={[{ key:'value', name: label(measure) }]} yLabel={label(measure)} marks={<>{drift && <ReferenceLine x={drift.sequence} stroke={silver} strokeDasharray="3 5"/>}{switchAt && <ReferenceLine x={switchAt.sequence} stroke={silver}/>}</>}/></QueryState>
+        {(drift || switchAt) && <p className="muted">{[drift && "Drift detected at batch "+drift.sequence, switchAt && "Model switched at batch "+switchAt.sequence].filter(Boolean).join(" · ")}</p>}
       </Panel>
       <Panel title="Self-Healing Pipeline" icon={<ListChecks/>} description="Latest recorded lifecycle evidence">
         <ol className="timeline">{[
@@ -56,11 +57,21 @@ export function Overview({ refresh }: { refresh: number }) {
       <Panel title="Recent Activity" icon={<Activity/>}><QueryState {...stream} retry={stream.refresh}><EventTable items={stream.data?.items ?? []}/></QueryState><Link className="text-link" to="/health">View operational events</Link></Panel>
       <Panel title="Model Comparison" icon={<Layers/>} description="Registry metrics use version-specific evaluation windows"><QueryState {...versions} retry={versions.refresh}><Table heads={['Version','Algorithm','Evaluation F1','Status']} rows={models.map(m => [<Link to="/models">v{m.version}</Link>,label(m.algorithm),fmt(m.validation?.f1),<Badge value={m.active ? 'champion' : m.status ?? 'registered'} positive={m.active}/>])}/></QueryState></Panel>
     </div>
-    <Panel title="Static vs. Adaptive Replay" description={comparisons.data?.context}>
+    <Panel title="Static vs. Adaptive Replay" description="Historical benchmark results from recorded aggregate artifacts.">
       <QueryState {...comparisons} retry={comparisons.refresh}>{comparisons.data?.cohorts?.length ? <>
-        {comparisons.data.pooled && <Table heads={['Post-switch pooled','F1','Average Precision']} rows={(['static','adaptive'] as const).map(s=>[label(s),fmt(comparisons.data?.pooled?.[s].f1),fmt(comparisons.data?.pooled?.[s].average_precision)])}/>}
+        <h3>Day 4 · Development replay</h3>
+        {comparisons.data.pooled && <Table heads={['Post-switch pooled','F1','Average Precision']} rows={(['static','adaptive'] as const).map(s=>[label(s),fmt(comparisons.data?.pooled?.[s].f1,4),fmt(comparisons.data?.pooled?.[s].average_precision,4)])}/>}
         <p className="muted">{comparisons.data.improved_cohorts != null ? 'F1 improved in '+comparisons.data.improved_cohorts+' of '+comparisons.data.post_switch_cohorts+' post-switch cohorts.' : 'Review individual cohorts for uneven outcomes.'}</p>
-        <Trend data={comparisons.data.cohorts.map(x=>({sequence:x.cohort,static:x.static.metrics?.f1,adaptive:x.adaptive.metrics?.f1}))} series={[{key:'adaptive',name:'Adaptive F1'},{key:'static',name:'Static F1'}]}/>
+        <Trend data={comparisons.data.cohorts.map(x=>({sequence:x.cohort,static:x.static.metrics?.f1,adaptive:x.adaptive.metrics?.f1}))} series={[{key:'adaptive',name:'Adaptive F1'},{key:'static',name:'Static F1'}]} xLabel="Cohort" yLabel="F1"/>
+        {comparisons.data.final_evaluation && <section className="benchmark-final">
+          <h3>Day 7 · Final evaluation</h3>
+          <p>{fmt(comparisons.data.final_evaluation.frozen_rows,0)} frozen-model observations · {fmt(comparisons.data.final_evaluation.matched_rows,0)} matched valid replay observations</p>
+          <Table heads={['Frozen model','ROC-AUC','F1']} rows={[
+            ['Initial v1',fmt(comparisons.data.final_evaluation.version1_roc_auc,4),fmt(comparisons.data.final_evaluation.version1_f1,4)],
+            ['Always positive','—',fmt(comparisons.data.final_evaluation.always_positive_f1,4)],
+          ]}/>
+          <p className="muted">Matched replay: F1 change {fmt(comparisons.data.final_evaluation.f1_difference,4)} · AP change {fmt(comparisons.data.final_evaluation.average_precision_difference,4)} · {comparisons.data.final_evaluation.promotions} promotions.</p>
+        </section>}
       </> : <Empty/>}</QueryState>
     </Panel>
   </>}</QueryState>
@@ -90,19 +101,21 @@ export function LiveMonitor({refresh}:{refresh:number}) {
   const [size,setSize] = useState('500')
   const [pause,setPause] = useState('0.35')
   const [adaptive,setAdaptive] = useState(false)
-  const [offset,setOffset] = useState(0)
+  const [position,setPosition] = useState({run:'',offset:0})
+  const [pageSize,setPageSize] = useState(10)
   const [version,setVersion] = useState('')
   const [batch,setBatch] = useState('')
   const [prediction,setPrediction] = useState<Selective>()
   const action=useAction(), scoring=useAction()
   const active = Boolean(op.data && ['queued','running'].includes(op.data.status))
   const run = selected || op.data?.progress?.run || runs.data?.[0]?.id
-  const filter = run ? '/predictions?run='+run+'&offset='+offset+(version ? '&version='+encodeURIComponent(version) : '')+(batch ? '&batch='+encodeURIComponent(batch) : '') : null
-  const rows = useQuery<Page<Pred>>(filter,refresh)
+  const offset = position.run === run ? position.offset : 0
+  const setOffset = (next: number) => setPosition({run:run??'',offset:next})
+  const filter = run ? '/predictions?run='+run+'&offset='+offset+'&limit='+pageSize+(version ? '&version='+encodeURIComponent(version) : '')+(batch ? '&batch='+encodeURIComponent(batch) : '') : null
+  const rows = useQuery<Page<Pred> & {total:number}>(filter,refresh)
   const risk = useQuery<Risk | null>('/uncertainty/metrics')
   const defaultRisk = risk.data?.risk_coverage.find(x => x.margin===risk.data?.margin)
   const rawRisk = risk.data?.risk_coverage.find(x=>x.margin===0)
-  const pct = (x:number|undefined)=>x==null?'Unavailable':fmt(x*100,1)+'%'
   function start() {
     if (adaptive && !window.confirm('Adaptive replay can update the local champion after validation. Start?')) return
     void action.run('/simulation/start',{scenario,batch_size:Number(size),pause:Number(pause),adaptive},()=>{setSelected('');setOffset(0);op.refresh();runs.refresh()})
@@ -122,16 +135,16 @@ export function LiveMonitor({refresh}:{refresh:number}) {
     <Panel title="Prediction Records" description="Observed outcomes appear after their configured label delay.">
       <QueryState {...runs} retry={runs.refresh}><div className="control-row"><Select label="Simulation run" value={selected} onChange={x=>{setSelected(x);setOffset(0)}} options={[{value:'',label:'Latest replay'},...(runs.data??[]).map(x=>({value:x.id,label:label(x.scenario)+' · '+x.id.slice(0,8)}))]}/>
       <label className="field">Model version<input value={version} onChange={e=>{setVersion(e.target.value);setOffset(0)}} placeholder="Any"/></label>
-      <label className="field">Batch<input type="number" min="1" value={batch} onChange={e=>{setBatch(e.target.value);setOffset(0)}} placeholder="Any"/></label></div></QueryState>
-      <QueryState {...rows} retry={rows.refresh}><Table heads={['Record','Batch','Model','Score','Class','Threshold','Batch ms','Outcome','Correct']} rows={(rows.data?.items??[]).map(x=>[x.record,x.cohort,'v'+x.version,fmt(x.score),x.class,fmt(x.threshold),fmt(x.latency_ms,2),x.target ?? 'Waiting',x.target == null ? '—' : x.target===x.class ? 'Yes' : 'No'])}/></QueryState>
-      <div className="control-row paginate"><button disabled={!offset} onClick={()=>setOffset(x=>Math.max(0,x-25))}>Previous</button><span>Offset {offset}</span><button disabled={(rows.data?.items.length??0)<25} onClick={()=>setOffset(x=>x+25)}>Next</button></div>
+      <label className="field">Batch<input type="number" min="1" value={batch} onChange={e=>{setBatch(e.target.value);setOffset(0)}} placeholder="Any"/></label><Select label="Records per page" value={String(pageSize)} onChange={value=>{setPageSize(Number(value));setOffset(0)}} options={[10,25,50].map(n=>({value:String(n),label:String(n)}))}/></div></QueryState>
+      <QueryState {...rows} retry={rows.refresh}><Table heads={['Record','Batch','Model','Score','Class','Threshold','Batch latency','Label','Correctness']} rows={(rows.data?.items??[]).map(x=>[x.record,x.cohort,'v'+x.version,fmt(x.score),x.class,fmt(x.threshold),fmt(x.latency_ms,2),x.target ?? 'Waiting',x.target == null ? '—' : x.target===x.class ? 'Yes' : 'No'])}/></QueryState>
+      <div className="control-row paginate"><button disabled={!offset} onClick={()=>setOffset(Math.max(0,offset-pageSize))}>Previous</button><span aria-live="polite">{rows.data ? (rows.data.items.length ? fmt(offset+1,0)+'–'+fmt(offset+rows.data.items.length,0)+' of '+fmt(rows.data.total,0) : '0 records on this page') : ''}</span><button disabled={!rows.data || offset+pageSize>=rows.data.total} onClick={()=>setOffset(offset+pageSize)}>Next</button></div>
     </Panel>
     <div className="two-col"><Panel title="Selective Classification" description="Experimental, opt-in evaluation. The original binary decision stays separate.">
       <FeatureForm busy={scoring.busy} action="Evaluate observation" onSubmit={(record:RecordInput)=>void scoring.run<Selective>('/uncertainty/evaluate',record,setPrediction)}/><ActionNotice {...scoring}/>
       {prediction && <dl className="facts"><dt>Selective decision</dt><dd>{prediction.decision}</dd><dt>Original class</dt><dd>{prediction.original_class}</dd><dt>Raw score / threshold</dt><dd>{fmt(prediction.raw_score)} / {fmt(prediction.threshold)}</dd><dt>Calibration status</dt><dd>{label(prediction.calibration_status)}</dd><dt>Distance / entropy</dt><dd>{fmt(prediction.distance)} / {fmt(prediction.entropy_nats)}</dd><dt>Reason</dt><dd>{prediction.reason ? label(prediction.reason) : 'Decision accepted'}</dd></dl>}
     </Panel><Panel title="Risk–Coverage" description="Previously observed validation data">
-      <QueryState {...risk} retry={risk.refresh}>{risk.data ? <><p>Accepted error was {pct(defaultRisk?.selective.risk)} versus {pct(rawRisk?.selective.risk)} at full coverage. The tested default policy did not improve reliability.</p><p className="muted">Coverage {pct(defaultRisk?.selective.coverage)} · {defaultRisk?.selective.abstained} abstentions · class coverage {pct(defaultRisk?.selective.class_coverage['0'])} / {pct(defaultRisk?.selective.class_coverage['1'])}</p><Trend x="coverage" data={risk.data.risk_coverage.map(r=>({coverage:+r.selective.coverage.toFixed(3),selective:r.selective.risk,random:r.random.risk}))} series={[{key:'selective',name:'Selective error'},{key:'random',name:'Random baseline'}]}/></>:<Empty/>}</QueryState>
+      <QueryState {...risk} retry={risk.refresh}>{risk.data ? <><p>Accepted error was {percent(defaultRisk?.selective.risk)} versus {percent(rawRisk?.selective.risk)} at full coverage. The tested default policy did not improve reliability.</p><p className="muted">Coverage {percent(defaultRisk?.selective.coverage)} · {defaultRisk?.selective.abstained} abstentions · class coverage {percent(defaultRisk?.selective.class_coverage['0'])} / {percent(defaultRisk?.selective.class_coverage['1'])}</p><Trend x="coverage" xLabel="Coverage" yLabel="Accepted error" proportional data={risk.data.risk_coverage.map(r=>({coverage:r.selective.coverage,selective:r.selective.risk,random:r.random.risk}))} series={[{key:'selective',name:'Selective error'},{key:'random',name:'Random baseline'}]}/></>:<Empty/>}</QueryState>
     </Panel></div>
-    <Panel title="Calibration Diagnostics" description="Exploratory probability mappings do not change the serving model."><QueryState {...risk} retry={risk.refresh}><Table heads={['Method','Brier','Expected calibration error']} rows={Object.entries(risk.data?.calibration??{}).map(([name,v])=>[label(name),fmt(v.brier),fmt(v.ece)])}/>{risk.data?.calibration.raw && <Trend x="score" data={risk.data.calibration.raw.curve.map(b=>({score:+b.mean_score.toFixed(3),observed:b.event_rate,ideal:b.mean_score}))} series={[{key:'observed',name:'Observed fraction'},{key:'ideal',name:'Ideal calibration'}]}/>}</QueryState></Panel>
+    <Panel title="Calibration Diagnostics" description="Exploratory probability mappings do not change the serving model."><QueryState {...risk} retry={risk.refresh}><Table heads={['Method','Brier','Expected calibration error']} rows={Object.entries(risk.data?.calibration??{}).map(([name,v])=>[label(name),fmt(v.brier),fmt(v.ece)])}/>{risk.data?.calibration.raw && <Trend x="score" xLabel="Mean predicted probability" yLabel="Observed fraction" proportional data={risk.data.calibration.raw.curve.map(b=>({score:b.mean_score,observed:b.event_rate,ideal:b.mean_score}))} series={[{key:'observed',name:'Observed fraction'},{key:'ideal',name:'Ideal calibration'}]}/>}</QueryState></Panel>
   </>
 }

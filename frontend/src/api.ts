@@ -43,3 +43,7 @@ export function fmt(value: number | null | undefined, digits = 3) {
 }
 export const label = (s: string) => s.replaceAll('_', ' ').toLowerCase().replace(/^./, x => x.toUpperCase())
 export type RecordInput = { age: number; job: string; marital: string; education: string; default: string; housing: string; loan: string; pdays: number; previous: number; poutcome: string }
+
+export type RegistryContext = { environment: string; registry: string; alias_version: string; serving_version: string; lifecycle_version: string | null }
+export const percent = (value: number | null | undefined) => value == null ? 'Unavailable' : fmt(value * 100, 1) + '%'
+export const featureName = (name: string) => (({poutcome:'Previous campaign outcome',pdays:'Days since previous contact'} as Record<string,string>)[name] ?? label(name))

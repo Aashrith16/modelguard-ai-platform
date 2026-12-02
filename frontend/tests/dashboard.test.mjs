@@ -68,7 +68,7 @@ test('actual simulation controls, chart evidence and explainability', async () =
   await page.getByLabel('Feature',{exact:true}).waitFor()
   await page.getByLabel('Feature',{exact:true}).locator('option[value=age]').waitFor({state:'attached'})
   const options = await page.getByLabel('Feature',{exact:true}).locator('option').allTextContents()
-  assert.ok(options.includes('age'))
+  assert.ok(options.some(option => option.toLowerCase() === 'age'))
   await page.getByLabel('Feature',{exact:true}).selectOption('age')
   await page.getByRole('img',{name:'Reference % and Incoming % distribution'}).waitFor()
   await page.getByRole('link',{name:'Explainable AI'}).click()

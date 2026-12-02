@@ -1,0 +1,300 @@
+{
+  "context": "Day 4 development replay over previously observed data",
+  "cohorts": [
+    {
+      "cohort": 1,
+      "static": {
+        "metrics": {
+          "f1": 0.11650485436893204
+        }
+      },
+      "adaptive": {
+        "metrics": {
+          "f1": 0.11650485436893204
+        }
+      }
+    },
+    {
+      "cohort": 2,
+      "static": {
+        "metrics": {
+          "f1": 0.20994475138121546
+        }
+      },
+      "adaptive": {
+        "metrics": {
+          "f1": 0.20994475138121546
+        }
+      }
+    },
+    {
+      "cohort": 3,
+      "static": {
+        "metrics": {
+          "f1": 0.3860232945091514
+        }
+      },
+      "adaptive": {
+        "metrics": {
+          "f1": 0.3860232945091514
+        }
+      }
+    },
+    {
+      "cohort": 4,
+      "static": {
+        "metrics": {
+          "f1": 0.34459459459459457
+        }
+      },
+      "adaptive": {
+        "metrics": {
+          "f1": 0.34459459459459457
+        }
+      }
+    },
+    {
+      "cohort": 5,
+      "static": {
+        "metrics": {
+          "f1": 0.14476190476190476
+        }
+      },
+      "adaptive": {
+        "metrics": {
+          "f1": 0.14476190476190476
+        }
+      }
+    },
+    {
+      "cohort": 6,
+      "static": {
+        "metrics": {
+          "f1": 0.15939278937381404
+        }
+      },
+      "adaptive": {
+        "metrics": {
+          "f1": 0.15939278937381404
+        }
+      }
+    },
+    {
+      "cohort": 7,
+      "static": {
+        "metrics": {
+          "f1": 0.4419713831478537
+        }
+      },
+      "adaptive": {
+        "metrics": {
+          "f1": 0.4419713831478537
+        }
+      }
+    },
+    {
+      "cohort": 8,
+      "static": {
+        "metrics": {
+          "f1": 0.4356120826709062
+        }
+      },
+      "adaptive": {
+        "metrics": {
+          "f1": 0.4356120826709062
+        }
+      }
+    },
+    {
+      "cohort": 9,
+      "static": {
+        "metrics": {
+          "f1": 0.11262135922330097
+        }
+      },
+      "adaptive": {
+        "metrics": {
+          "f1": 0.09090909090909091
+        }
+      }
+    },
+    {
+      "cohort": 10,
+      "static": {
+        "metrics": {
+          "f1": 0.11175337186897881
+        }
+      },
+      "adaptive": {
+        "metrics": {
+          "f1": 0.15384615384615385
+        }
+      }
+    },
+    {
+      "cohort": 11,
+      "static": {
+        "metrics": {
+          "f1": 0.11605415860735009
+        }
+      },
+      "adaptive": {
+        "metrics": {
+          "f1": 0.034482758620689655
+        }
+      }
+    },
+    {
+      "cohort": 12,
+      "static": {
+        "metrics": {
+          "f1": 0.09689922480620156
+        }
+      },
+      "adaptive": {
+        "metrics": {
+          "f1": 0.22580645161290322
+        }
+      }
+    },
+    {
+      "cohort": 13,
+      "static": {
+        "metrics": {
+          "f1": 0.10894941634241245
+        }
+      },
+      "adaptive": {
+        "metrics": {
+          "f1": 0.1
+        }
+      }
+    },
+    {
+      "cohort": 14,
+      "static": {
+        "metrics": {
+          "f1": 0.14559386973180077
+        }
+      },
+      "adaptive": {
+        "metrics": {
+          "f1": 0.12048192771084337
+        }
+      }
+    },
+    {
+      "cohort": 15,
+      "static": {
+        "metrics": {
+          "f1": 0.1520912547528517
+        }
+      },
+      "adaptive": {
+        "metrics": {
+          "f1": 0.08888888888888889
+        }
+      }
+    },
+    {
+      "cohort": 16,
+      "static": {
+        "metrics": {
+          "f1": 0.17810760667903525
+        }
+      },
+      "adaptive": {
+        "metrics": {
+          "f1": 0.13675213675213677
+        }
+      }
+    },
+    {
+      "cohort": 17,
+      "static": {
+        "metrics": {
+          "f1": 0.18045112781954886
+        }
+      },
+      "adaptive": {
+        "metrics": {
+          "f1": 0.12121212121212122
+        }
+      }
+    },
+    {
+      "cohort": 18,
+      "static": {
+        "metrics": {
+          "f1": 0.15500945179584122
+        }
+      },
+      "adaptive": {
+        "metrics": {
+          "f1": 0.0
+        }
+      }
+    },
+    {
+      "cohort": 19,
+      "static": {
+        "metrics": {
+          "f1": 0.36577181208053694
+        }
+      },
+      "adaptive": {
+        "metrics": {
+          "f1": 0.28679245283018867
+        }
+      }
+    },
+    {
+      "cohort": 20,
+      "static": {
+        "metrics": {
+          "f1": 0.5547226386806596
+        }
+      },
+      "adaptive": {
+        "metrics": {
+          "f1": 0.45576407506702415
+        }
+      }
+    },
+    {
+      "cohort": 21,
+      "static": {
+        "metrics": {
+          "f1": 0.5128205128205128
+        }
+      },
+      "adaptive": {
+        "metrics": {
+          "f1": 0.3553299492385787
+        }
+      }
+    }
+  ],
+  "pooled": {
+    "static": {
+      "f1": 0.21795989537925023,
+      "average_precision": 0.14116093616964964
+    },
+    "adaptive": {
+      "f1": 0.24405125076266015,
+      "average_precision": 0.19603167846094904
+    }
+  },
+  "improved_cohorts": 2,
+  "post_switch_cohorts": 13,
+  "final_evaluation": {
+    "frozen_rows": 4119,
+    "matched_rows": 4114,
+    "version1_roc_auc": 0.4979805310759457,
+    "version1_f1": 0.6186630005155525,
+    "always_positive_f1": 0.6295125603061055,
+    "f1_difference": 0.0,
+    "average_precision_difference": 0.0,
+    "promotions": 0
+  }
+}

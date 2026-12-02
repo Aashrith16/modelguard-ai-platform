@@ -45,6 +45,14 @@ def test_health_overview_and_registry(api):
     assert api.get("/api/system/health").json()["services"]["Active artifact"] == "loaded"
     summary = api.get("/api/overview").json()
     assert summary["prediction_count"] > 0 and summary["active"]["active"]
+    context = api.get("/api/models/context").json()
+    assert context["alias_version"] == context["serving_version"] == "1"
+    assert "tracking_path" not in context
+    historical = api.get("/api/experiments/comparison").json()
+    assert historical["improved_cohorts"] == 2 and historical["post_switch_cohorts"] == 13
+    assert historical["pooled"]["static"]["f1"] == pytest.approx(0.2180, abs=0.00005)
+    assert historical["final_evaluation"]["frozen_rows"] == 4119
+    assert historical["final_evaluation"]["matched_rows"] == 4114
     versions = api.get("/api/models").json()
     assert {"1", "2", "3"} <= {r["version"] for r in versions}
     assert api.get("/api/models/1/metrics").json()["metrics"]["f1"] >= 0
@@ -112,6 +120,9 @@ def test_monitoring_pagination_drift_and_history(api):
     run = api.get("/api/simulation/runs?scenario=gradual").json()[0]["id"]
     first = api.get("/api/predictions", params={"run": run, "limit": 2}).json()
     assert first["limit"] == 2 and len(first["items"]) == 2
+    default = api.get("/api/predictions", params={"run": run}).json()
+    assert default["limit"] == 10 and len(default["items"]) == 10
+    assert default["total"] == first["total"] > 10
     second = api.get("/api/predictions", params={"run": run, "limit": 2, "offset": 2}).json()
     assert {x["record"] for x in first["items"]}.isdisjoint(x["record"] for x in second["items"])
     assert api.get("/api/predictions", params={"run": run, "version": "999"}).json()["items"] == []

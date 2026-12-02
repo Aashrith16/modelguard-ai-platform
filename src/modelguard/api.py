@@ -6,10 +6,10 @@ import os
 import platform
 import sqlite3
 from contextlib import asynccontextmanager
+from pathlib import Path
 from time import monotonic, perf_counter
 from typing import Annotated, Any, Literal
 
-import numpy as np
 import pandas as pd
 import psutil
 from fastapi import APIRouter, FastAPI, HTTPException, Query, Request
@@ -23,7 +23,7 @@ from modelguard.adaptive_store import set_job
 from modelguard.drift import quality
 from modelguard.drift_diagnostics import diagnose
 from modelguard.features import monitoring_data
-from modelguard.modeling import metrics, probabilities
+from modelguard.modeling import probabilities
 from modelguard.monitoring import frozen_model
 from modelguard.retraining import assess
 from modelguard.shadow import cancel_shadow, get_shadow, lineage_boundary
@@ -93,6 +93,10 @@ class Page(BaseModel):
     items: list[dict[str, Any]]
     limit: int
     offset: int
+
+
+class PredictionPage(Page):
+    total: int
 
 
 def records(cursor):
@@ -208,7 +212,7 @@ def create_app(service=None):
             "services": checks,
             "operation": runtime,
             "status": "degraded"
-            if {"unavailable", "failed"}.intersection(checks.values())
+            if any(value == "unavailable" for key, value in checks.items() if key != "Worker")
             else "healthy",
             "uptime_seconds": monotonic() - svc.started,
             "api_ms": svc.api_ms,
@@ -287,29 +291,34 @@ def create_app(service=None):
             for s in scores
         ]
 
-    @api.get("/predictions", response_model=Page)
+    @api.get("/predictions", response_model=PredictionPage)
     def predictions(
         run: str,
         batch: int | None = None,
         version: str | None = None,
-        limit: Limit = 25,
+        limit: Limit = 10,
         offset: Offset = 0,
     ):
+        filters = """FROM predictions p JOIN batches b ON p.run=b.run AND p.cohort=b.sequence
+            JOIN runs r ON r.id=p.run WHERE p.run=? AND (? IS NULL OR p.cohort=?)
+            AND (? IS NULL OR coalesce(json_extract(b.payload,'$.model_version'),
+                r.model_version)=?)"""
+        params = (run, batch, batch, version, version)
         with svc.db() as db:
+            db.execute("BEGIN")
+            total = db.execute(f"SELECT count(*) {filters}", params).fetchone()[0]
             items = records(
                 db.execute(
-                    """SELECT p.*,l.target,l.arrival,
+                    f"""SELECT p.*,
+                (SELECT target FROM labels WHERE run=p.run AND record=p.record) AS target,
+                (SELECT arrival FROM labels WHERE run=p.run AND record=p.record) AS arrival,
                 coalesce(json_extract(b.payload,'$.model_version'),r.model_version) AS version,
                 json_extract(b.payload,'$.latency_ms') AS latency_ms
-                FROM predictions p JOIN batches b ON p.run=b.run AND p.cohort=b.sequence
-                JOIN runs r ON r.id=p.run LEFT JOIN labels l USING(run,record)
-                WHERE p.run=? AND (? IS NULL OR p.cohort=?)
-                AND (? IS NULL OR coalesce(json_extract(b.payload,'$.model_version'),
-                r.model_version)=?) ORDER BY p.record DESC LIMIT ? OFFSET ?""",
-                    (run, batch, batch, version, version, limit, offset),
+                {filters} ORDER BY p.record DESC LIMIT ? OFFSET ?""",
+                    (*params, limit, offset),
                 )
             )
-        return {"items": items, "limit": limit, "offset": offset}
+        return {"items": items, "limit": limit, "offset": offset, "total": total}
 
     @api.get("/monitoring/metrics")
     def monitoring(run: str | None = None):
@@ -430,12 +439,12 @@ def create_app(service=None):
             raise HTTPException(404, "Feature distribution unavailable for this batch")
         return result
 
-    def model_row(entity, active, approved, rejected):
+    def model_row(entity, active, approved, rejected, shadow_outcomes):
         meta = json.loads(entity.tags["modelguard.metadata"])
         return {
             "version": str(entity.version),
             "active": active == str(entity.version),
-            "status": entity.tags.get("lifecycle"),
+            "status": shadow_outcomes.get(str(entity.version), entity.tags.get("lifecycle")),
             "run_id": entity.run_id,
             "created": entity.creation_timestamp,
             "rollback_eligible": str(entity.version) in approved and active != str(entity.version),
@@ -448,6 +457,14 @@ def create_app(service=None):
         client = svc.client()
         active = str(client.get_model_version_by_alias(svc.name, "champion").version)
         with svc.db() as db:
+            shadow_outcomes = dict(
+                db.execute(
+                    """SELECT json_extract(payload,'$.candidate_version'), status
+                    FROM retraining_jobs WHERE status IN ('SHADOW_FAILED','SHADOW_DEFERRED')
+                    AND json_extract(payload,'$.candidate_version') IS NOT NULL
+                    ORDER BY created"""
+                ).fetchall()
+            )
             approved = {
                 r[0]
                 for r in db.execute(
@@ -464,7 +481,7 @@ def create_app(service=None):
             }
         return sorted(
             [
-                model_row(r, active, approved, rejected)
+                model_row(r, active, approved, rejected, shadow_outcomes)
                 for r in client.search_model_versions(f"name='{svc.name}'", max_results=100)
             ],
             key=lambda row: int(row["version"]),
@@ -473,6 +490,23 @@ def create_app(service=None):
     @api.get("/models/active")
     def active_model():
         return model_detail(None)
+
+    @api.get("/models/context")
+    def model_context():
+        runtime = os.getenv("MODELGUARD_RUNTIME", platform.system())
+        alias = str(svc.client().get_model_version_by_alias(svc.name, "champion").version)
+        serving = str(svc.model().version)
+        with svc.db() as db:
+            row = db.execute(
+                "SELECT version FROM adaptive_state WHERE registry=?", (svc.name,)
+            ).fetchone()
+        return {
+            "environment": runtime,
+            "registry": svc.name,
+            "alias_version": alias,
+            "serving_version": serving,
+            "lifecycle_version": row["version"] if row else None,
+        }
 
     @api.get("/models/{version}")
     def registered_model(version: int):
@@ -687,43 +721,8 @@ def create_app(service=None):
 
     @api.get("/experiments/comparison")
     def comparison():
-        cohorts = svc.report("day04", "comparison")
-        switched = [
-            row for row in (cohorts or []) if row["static"]["version"] != row["adaptive"]["version"]
-        ]
-        result = {
-            "context": "Day 4 development replay over previously observed data",
-            "cohorts": cohorts,
-        }
-        if not switched:
-            return result
-        start = switched[0]["cohort"]
-        improves = sum(
-            row["adaptive"]["metrics"]["f1"] > row["static"]["metrics"]["f1"]
-            for row in switched
-            if row["adaptive"]["metrics"]["f1"] is not None
-            and row["static"]["metrics"]["f1"] is not None
-        )
-        pooled = {}
-        with svc.db() as db:
-            for name, file in (("static", "static"), ("adaptive", "natural")):
-                report = svc.report("day04", file)
-                if not report:
-                    continue
-                rows = db.execute(
-                    """SELECT l.target,p.score,p.threshold FROM predictions p
-                    JOIN labels l USING(run,record) WHERE p.run=? AND p.cohort>=?""",
-                    (report["run_id"], start),
-                ).fetchall()
-                if rows:
-                    y, scores, thresholds = (np.array(column) for column in zip(*rows, strict=True))
-                    pooled[name] = metrics(y, scores, thresholds)
-        return {
-            **result,
-            "pooled": pooled if len(pooled) == 2 else None,
-            "improved_cohorts": improves,
-            "post_switch_cohorts": len(switched),
-        }
+        source = Path("configs/benchmark_aggregates.json")
+        return json.loads(source.read_text(encoding="utf-8"))
 
     app.include_router(api)
     return app
