@@ -60,12 +60,14 @@ The earlier development replays are preserved separately. Stable control emitted
 
 ## Reproduction and artifacts
 
-Use the original Day 1–4.1 local Windows artifacts with their paths intact. Initialize fresh evaluation output paths for each run. The evaluator verifies the checked-in protocol, code and configuration, plus original artifacts and holdout digests.
+Use the original Day 1–4.1 local Windows artifacts with their paths intact. Run these commands from a clean checkout. The rewritten commit identifies the identical frozen protocol tree and configuration. Initialize fresh evaluation output paths for each run. The evaluator verifies the checked-in protocol, code and configuration, plus original artifacts and holdout digests.
 
 ```powershell
+git switch --detach 6e54c86f9e606df997b2c58ada81746b740f3062
 $env:OPENBLAS_NUM_THREADS = '2'
 $env:OMP_NUM_THREADS = '2'
-.\.venv\Scripts\python.exe scripts/final_evaluation.py --protocol-commit fa6f74d4a45c67dd9791d1ca5a3e79badaba6855 --authorize-final-holdout --state artifacts/day07/reproduction --output reports/generated/day07/reproduction
+.\.venv\Scripts\python.exe scripts/final_evaluation.py --protocol-commit 6e54c86f9e606df997b2c58ada81746b740f3062 --authorize-final-holdout --state artifacts/day07/reproduction --output reports/generated/day07/reproduction
+git switch main
 ```
 
 The completed run's directory is `reports/generated/day07/final/`. It contains the full aggregate JSON, model comparison and cohort CSVs, and five chart files covering pooled metrics, three chronological metrics, version changes, drift, precision–recall, confusion, latency and lifecycle. See the [publication-safe aggregate](FINAL_METRICS_SUMMARY.json). The isolated SQLite databases and access logs remain local.

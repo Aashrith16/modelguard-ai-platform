@@ -8,7 +8,7 @@
 
 ## B. Repository and environment
 
-Started from clean `main` at `6aa19f9` with no remote. Python 3.12.6 on Windows 11, NumPy 2.5.5, scikit-learn 1.7.2, XGBoost 3.0.5 and MLflow 3.5.1. The existing 48 tests passed before implementation. SHAP 0.51.0 was added as an optional extra and installed with Numba 0.68.1, llvmlite 0.50.0, slicer 0.0.8 and tqdm 4.70.1. Core dependency versions were retained.
+Started from clean `main` at `1680e76` with no remote. Python 3.12.6 on Windows 11, NumPy 2.5.5, scikit-learn 1.7.2, XGBoost 3.0.5 and MLflow 3.5.1. The existing 48 tests passed before implementation. SHAP 0.51.0 was added as an optional extra and installed with Numba 0.68.1, llvmlite 0.50.0, slicer 0.0.8 and tqdm 4.70.1. Core dependency versions were retained.
 
 ## C. Explainable AI
 
@@ -94,7 +94,7 @@ JSON and PNG artifacts are in `reports/generated/day04_1/`. Shadow reproduction 
 
 ## K. Git checkpoint
 
-Implementation commit `245f730e3c104877618d7894aa305325282251da`, **Add SHAP, prospective shadow gates, abstention and drift diagnostics**. Added five Python modules, enhancement and legacy configuration, four technical documents and new tests. Updated the existing adaptive and monitoring hooks, lifecycle guard, package extras, blueprint, roadmap, README and design specification. The report is a follow-up commit. Staged whitespace, credential-pattern and ignored-artifact checks passed. The working tree is clean on `main`, with no remote configured.
+Implementation commit `7f5f86fc77f546966418468399c0e583d6ed51c9`, **Add SHAP, prospective shadow gates, abstention and drift diagnostics**. Added five Python modules, enhancement and legacy configuration, four technical documents and new tests. Updated the existing adaptive and monitoring hooks, lifecycle guard, package extras, blueprint, roadmap, README and design specification. The report is a follow-up commit. Staged whitespace, credential-pattern and ignored-artifact checks passed. The working tree is clean on `main`, with no remote configured.
 
 ## L. Acceptance criteria
 

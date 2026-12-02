@@ -2,14 +2,14 @@
 
 ## Repository
 
-- **Status:** Public repository created and pushed. Further publication paused after a Git author metadata finding.
+- **Status:** Repository held private for Git author metadata remediation.
 - **GitHub:** [Aashrith16/modelguard-ai](https://github.com/Aashrith16/modelguard-ai)
 - **Visibility:** Public.
 - **Authenticated account:** `Aashrith16`, verified through GitHub using Git Credential Manager.
 - **Branch:** `main`, with `origin/main` as its upstream.
 - **Origin:** `https://github.com/Aashrith16/modelguard-ai.git`.
-- **Initial published commit:** `f6314f7f34c07a19147f6e527f06f10a61c7e3d8`.
-- **Current remote main:** `c70f90d7641bde070a450cb01bfc56fd4ace5e54`.
+- **Initial published commit:** `23dd119f8b197d3e54e79006da1c504ba2ea0ef6`.
+- **Current remote main:** `84dc0623e452abdff0685b2e022c178e6b5d29e0`.
 
 The repository description and all 13 requested topics were applied. GitHub serves the source and documentation. Chrome loaded the public README and its 1,440-pixel Overview screenshot, and the Mermaid iframe rendered an architecture node. GitHub returned HTTP 200 for the selected screenshots, benchmark and execution reports, API source and Inter license notice. The project runs locally and was not deployed as a public application.
 
@@ -21,12 +21,12 @@ The README and aggregate results preserve the distinction between development re
 
 ## Hosted GitHub Actions
 
-- [Initial repository checks](https://github.com/Aashrith16/modelguard-ai/actions/runs/46725884041) passed frontend and Compose validation. Python setup failed because Ubuntu 26.04 did not have the pinned Python 3.12.6 build.
-- [Repository checks after the Python runner fix](https://github.com/Aashrith16/modelguard-ai/actions/runs/46726266693) passed Python dependencies, pip check, Ruff lint and formatting, pytest, npm install, TypeScript, ESLint, frontend production build and Compose configuration on `4b5acc82123ac8a7b0874a4b4cb0cf30a717bdad`. The Python job now uses Ubuntu 24.04.
-- [Initial container integration](https://github.com/Aashrith16/modelguard-ai/actions/runs/46725968444) passed image build, fresh initialization, API checks, persistence after restart and shutdown. Its Chromium step failed because Playwright 1.56.1 does not support Ubuntu 26.04. The follow-up changes only the smoke runner to Ubuntu 24.04.
-- [Final engineering repository checks](https://github.com/Aashrith16/modelguard-ai/actions/runs/46726769031) and [final engineering container integration](https://github.com/Aashrith16/modelguard-ai/actions/runs/46726767399) both passed on `c70f90d7641bde070a450cb01bfc56fd4ace5e54`. Repository checks ran the 57-test Linux fixture suite. Container integration verified the image build, fresh registry, inference and SHAP, equivalence after restart, and seven Playwright Chromium routes.
+- Initial repository checks passed frontend and Compose validation. Python setup failed because Ubuntu 26.04 did not have the pinned Python 3.12.6 build.
+- Repository checks after the Python runner fix passed before the metadata rewrite, including Python dependencies, pip check, Ruff lint and formatting, pytest, npm install, TypeScript, ESLint, frontend production build and Compose configuration on `491177e86b94b0903315177c7d26f8f9df1fbb85`. The Python job now uses Ubuntu 24.04.
+- Initial container integration passed image build, fresh initialization, API checks, persistence after restart and shutdown. Its Chromium step failed because Playwright 1.56.1 does not support Ubuntu 26.04. The follow-up changes only the smoke runner to Ubuntu 24.04.
+- Final engineering repository checks and final engineering container integration both passed before the metadata rewrite on the tree now identified by `84dc0623e452abdff0685b2e022c178e6b5d29e0`. Repository checks ran the 57-test Linux fixture suite. Container integration verified the image build, fresh registry, inference and SHAP, equivalence after restart, and seven Playwright Chromium routes.
 
-The two runner fixes changed workflow configuration only. The report was saved locally, and the badge was held back. No additional workflow run was triggered by this report.
+The two runner fixes changed workflow configuration only. See [current workflow runs](https://github.com/Aashrith16/modelguard-ai/actions) for verification of rewritten history.
 
 ## Local startup
 
@@ -44,6 +44,4 @@ docker compose -p modelguard-demo up -d --wait
 
 Python advisories remain in MLflow, cryptography and PyArrow. The dependency changes needed to address them require compatibility testing. The historical benchmark shows weak discrimination and no final adaptive gain. Abstention increased accepted error in the development experiment. The application remains a localhost demonstration without commercial deployment validation. [Advisories and exposure](PYTHON_ADVISORIES.md) · [Security and limitations](SECURITY_AND_LIMITATIONS.md)
 
-The file-content audit omitted Git author and committer metadata before the push. The follow-up metadata check found one consumer email address that could not be verified as public on GitHub. The address is omitted here. The history containing it is already public. The automatic approval review rejected switching the repository to private because the task authorized public visibility. That setting remains public. No history was rewritten or force-pushed.
-
-The local `main` tracks `origin/main` and contains this local report. The [remote branch](https://github.com/Aashrith16/modelguard-ai/commits/main/) remains at the verified engineering commit. Containment requires separate approval to make the repository private. Removing the address requires separate approval to replace the authored history with a privacy-safe author address and update the remote. Copies or caches from the public interval may retain the original metadata.
+The original public branch contained personal email metadata. The repository was made private. A metadata-only rewrite preserved the original trees, messages and timestamps before these documentation updates. Historical commit references here identify corresponding rewritten commits.

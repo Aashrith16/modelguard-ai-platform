@@ -6,7 +6,7 @@
 
 ## B. Starting repository state
 
-Started on clean `main` at `732c847`, with no Git remote. Windows 11, Python 3.12.6, Node.js 24.19.0 and npm 11.17.0. The 55 existing regressions passed before integration. The backend uses FastAPI 0.165.0, Pydantic 2.14.4, Uvicorn 0.55.0 and psutil 7.1.3. The frontend uses React 19.1.1, TypeScript 5.9.3, Vite 7.2.2, Recharts 3.4.1 and Lucide 0.468.0.
+Started on clean `main` at `cac15df`, with no Git remote. Windows 11, Python 3.12.6, Node.js 24.19.0 and npm 11.17.0. The 55 existing regressions passed before integration. The backend uses FastAPI 0.165.0, Pydantic 2.14.4, Uvicorn 0.55.0 and psutil 7.1.3. The frontend uses React 19.1.1, TypeScript 5.9.3, Vite 7.2.2, Recharts 3.4.1 and Lucide 0.468.0.
 
 ## C. Backend implementation
 
@@ -84,7 +84,7 @@ The Linux-compatible Playwright runner can take `MODELGUARD_BROWSER` for an inst
 
 ## K. Git checkpoint
 
-Implementation commit `40b453314738016b0d4c0155ba49d10663369d57`, **Integrate the local FastAPI service and seven-page dashboard**. Added the API and service modules, web dependency extra, React application and npm lockfile, six backend tests, three browser workflows and documentation. Updated README and the design specification. This report is a follow-up checkpoint on `main`. Staged whitespace, credential-pattern and ignored-artifact checks passed. Working tree is clean, and no remote is configured.
+Implementation commit `2ee677a757c81e7987b3d923834671cadf60fa2c`, **Integrate the local FastAPI service and seven-page dashboard**. Added the API and service modules, web dependency extra, React application and npm lockfile, six backend tests, three browser workflows and documentation. Updated README and the design specification. This report is a follow-up checkpoint on `main`. Staged whitespace, credential-pattern and ignored-artifact checks passed. Working tree is clean, and no remote is configured.
 
 ## L. Acceptance criteria
 

@@ -6,7 +6,7 @@
 
 ## B. Starting repository state
 
-Started on clean `main` at `3a2aa90` with no Git remote. Local checks used Python 3.12.6, Node 24.19.0, npm 11.17.0, Docker Engine 27.2.0 in Linux mode, and Compose 2.29.2. The Windows registry listed v1, v2 and v3, and the champion alias resolved to v1. The Day 6 database and historical comparison hashes matched before the benchmark.
+Started on clean `main` at `6e7dfd7` with no Git remote. Local checks used Python 3.12.6, Node 24.19.0, npm 11.17.0, Docker Engine 27.2.0 in Linux mode, and Compose 2.29.2. The Windows registry listed v1, v2 and v3, and the champion alias resolved to v1. The Day 6 database and historical comparison hashes matched before the benchmark.
 
 ## C. Day 6 outstanding issues
 
@@ -24,7 +24,7 @@ Day 7 added the same label-release test to both collections, for 64 Windows and 
 
 ## D. Frozen evaluation protocol
 
-The protocol was committed at `8f43d74679760c9f79440fe98d9f33e42b3af000` before access. A preflight rejected MLflow's integer alias version before reading the holdout. Normalizing the returned type produced `fda2fbe2b5388294c166442a4ec3bd90a8490275`, the first commit used for authorized access. The age-domain coverage issue is described in the outcomes-neutral amendment `fa6f74d4a45c67dd9791d1ca5a3e79badaba6855`. The execution required the committed hash and explicit offline flag.
+The protocol was committed at `7f427f6c8bf352cf316681b270f11bedc7ab0704` before access. A preflight rejected MLflow's integer alias version before reading the holdout. Normalizing the returned type produced `bd30d3627cd64d0e9d6b5f587c0a2a87aee27be3`, the first commit used for authorized access. The age-domain coverage issue is described in the outcomes-neutral amendment `6e54c86f9e606df997b2c58ada81746b740f3062`. The execution required the committed hash and explicit offline flag.
 
 The SHA-256 lock binds the local manifest, reference, model binaries and policy configuration. Both benchmark systems start at v1, threshold .40 and the ten approved features. Batch size 500, delay two, seed 42, terminal label flush, original 13 gates, mandatory shadow and binary decisions were fixed. V2 is separately pinned at .60 for the frozen comparison. [Protocol and checksums](FINAL_EVALUATION_PROTOCOL.md)
 

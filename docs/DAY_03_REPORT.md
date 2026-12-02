@@ -8,7 +8,7 @@
 
 ## B. Starting repository state
 
-Clean `main` at `c0be228`, with no remote. Windows 11 Home, Python 3.12.6, MLflow 3.5.1, scikit-learn 1.7.2, SciPy 1.18.1, NumPy 2.5.5, Git 2.46.2.windows.1, Ruff 0.11.13 and Pytest 8.3.5. All 26 pre-existing tests passed before implementation. The starting registry check retrieved seven original runs and matched 16 predictions.
+Clean `main` at `0c68e94`, with no remote. Windows 11 Home, Python 3.12.6, MLflow 3.5.1, scikit-learn 1.7.2, SciPy 1.18.1, NumPy 2.5.5, Git 2.46.2.windows.1, Ruff 0.11.13 and Pytest 8.3.5. All 26 pre-existing tests passed before implementation. The starting registry check retrieved seven original runs and matched 16 predictions.
 
 ## C. Model diagnostic findings
 
@@ -122,7 +122,7 @@ See [simulation settings](STREAM_SIMULATION.md) for overrides. Pass the natural 
 
 ## M. Git checkpoint
 
-Implementation commit `21d0a53eee3c4c63f4e57829e460c60f919b10a4`, **Add frozen-model drift monitoring and delayed-label replay**, on `main`. Added monitoring TOML, six Python modules, monitoring tests and five technical documents. Updated the partition reader, README and architecture. This report is a follow-up checkpoint. Staged-file review passed. Generated datasets, reports, databases and optional packages are ignored. No remote is configured.
+Implementation commit `83da1bffff38180c5c6332d675f6a6b70a240f45`, **Add frozen-model drift monitoring and delayed-label replay**, on `main`. Added monitoring TOML, six Python modules, monitoring tests and five technical documents. Updated the partition reader, README and architecture. This report is a follow-up checkpoint. Staged-file review passed. Generated datasets, reports, databases and optional packages are ignored. No remote is configured.
 
 ## N. Acceptance criteria
 

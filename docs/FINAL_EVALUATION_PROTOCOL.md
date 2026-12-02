@@ -1,6 +1,6 @@
 # Frozen final evaluation protocol
 
-This protocol freezes the Day 6 baseline (`3a2aa90`) and the evaluation changes in the Git commit that first contains this file. Use that full commit ID with the dedicated evaluator. [Machine-readable lock](../configs/final_evaluation.json)
+This protocol freezes the Day 6 baseline (`6e7dfd7`) and the evaluation changes in the Git commit that first contains this file. Use that full commit ID with the dedicated evaluator. [Machine-readable lock](../configs/final_evaluation.json)
 
 ## Data and endpoints
 
@@ -28,4 +28,4 @@ Use the full committed protocol hash and `--authorize-final-holdout` from a repo
 
 ## Quality-rejection amendment after initial access
 
-The first authorized run at `fda2fbe2b5388294c166442a4ec3bd90a8490275` verified all 4,119 rows but triggered the prespecified replay completeness error. The static run rejected five inputs under the existing age-domain rule. Only rejection counts and reasons were inspected before this amendment. The original full-population prequential endpoint remains failed. The companion operational endpoint reports all received observations, quality rejects, prediction coverage, and pooled and cohort metrics on identical valid predictions from both systems. Unmatched inputs, prediction errors or missing labels on valid predictions still fail the evaluator. Frozen-model scoring still covers all 4,119 observations. Model weights, thresholds, lifecycle rules, shadow policy, batch boundaries and label schedule remain fixed at the original protocol settings. Use the commit that adds this amendment for the documented rerun.
+The first authorized run at `bd30d3627cd64d0e9d6b5f587c0a2a87aee27be3` verified all 4,119 rows but triggered the prespecified replay completeness error. The static run rejected five inputs under the existing age-domain rule. Only rejection counts and reasons were inspected before this amendment. The original full-population prequential endpoint remains failed. The companion operational endpoint reports all received observations, quality rejects, prediction coverage, and pooled and cohort metrics on identical valid predictions from both systems. Unmatched inputs, prediction errors or missing labels on valid predictions still fail the evaluator. Frozen-model scoring still covers all 4,119 observations. Model weights, thresholds, lifecycle rules, shadow policy, batch boundaries and label schedule remain fixed at the original protocol settings. Use the commit that adds this amendment for the documented rerun.

@@ -6,7 +6,7 @@ Day 6 implementation and local validation are complete. The isolated Docker depl
 
 ## B. Repository and environment verification
 
-The repository started on clean `main` at `557e0da` with no Git remote. The Windows host used an Intel Core i9-13900HX (24 cores, 32 logical processors), approximately 15.7 GiB memory and approximately 279 GB free on the D drive. Installed versions were Python 3.12.6, Node 24.19.0, npm 11.17.0, Git 2.46.2, Docker Engine 27.2.0 in Linux mode, and Compose v2.29.2-desktop.2. The historical SQLite registry resolved champion version 1 and contained three registered versions.
+The repository started on clean `main` at `307ef49` with no Git remote. The Windows host used an Intel Core i9-13900HX (24 cores, 32 logical processors), approximately 15.7 GiB memory and approximately 279 GB free on the D drive. Installed versions were Python 3.12.6, Node 24.19.0, npm 11.17.0, Git 2.46.2, Docker Engine 27.2.0 in Linux mode, and Compose v2.29.2-desktop.2. The historical SQLite registry resolved champion version 1 and contained three registered versions.
 
 ## C. Dependency reproducibility
 
@@ -83,7 +83,7 @@ The original tracking and monitoring databases and historical comparison JSON ha
 
 ## O. Git checkpoint
 
-Implementation commit `cb0cab985c801664f07c1dc648eaf9fa5c2d759b` is “Package ModelGuard for reproducible local deployment” on `main`. It adds container and CI definitions, dependency files, an initializer, smoke scripts and setup guides. It updates the root README, frontend lock and manifest, Python project constraints, backend configuration adapters and focused regression tests. Commit `ae8a0c5` records platform-specific model dependencies and adds recovery checks. Generated state, screenshots, datasets and audit output are ignored. This execution report is a follow-up local checkpoint. No remote is configured.
+Implementation commit `9691ef5e20110ae1ab31b85e2b0348b430c75cc7` is “Package ModelGuard for reproducible local deployment” on `main`. It adds container and CI definitions, dependency files, an initializer, smoke scripts and setup guides. It updates the root README, frontend lock and manifest, Python project constraints, backend configuration adapters and focused regression tests. Commit `de25fb2` records platform-specific model dependencies and adds recovery checks. Generated state, screenshots, datasets and audit output are ignored. This execution report is a follow-up local checkpoint. No remote is configured.
 
 ## P. Acceptance criteria
 

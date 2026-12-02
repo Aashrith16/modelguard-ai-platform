@@ -8,7 +8,7 @@
 
 ## B. Starting repository state
 
-Clean branch `main` at `dd18415`, with no remote. Windows 11 Home, Python 3.12.6, scikit-learn 1.7.2, XGBoost 3.0.5, MLflow 3.5.1, SQLAlchemy 2.0.44, Ruff 0.11.13 and Pytest 8.3.5. All 43 existing regressions passed and a fresh process retrieved seven original MLflow runs and matched 16 predictions from version 1. RouteIQ AI was untouched.
+Clean branch `main` at `4ae960b`, with no remote. Windows 11 Home, Python 3.12.6, scikit-learn 1.7.2, XGBoost 3.0.5, MLflow 3.5.1, SQLAlchemy 2.0.44, Ruff 0.11.13 and Pytest 8.3.5. All 43 existing regressions passed and a fresh process retrieved seven original MLflow runs and matched 16 predictions from version 1. RouteIQ AI was untouched.
 
 ## C. Retraining policy
 
@@ -124,7 +124,7 @@ Start the comparison with version 1 active. Only request rollback when a differe
 
 ## N. Git checkpoint
 
-`8534c37` implements point-in-time adaptive retraining and the journaled model lifecycle. The executable real experiments started at this revision. Follow-up changes include schema-compatible recovery, matched-run validation and tests. Added retraining TOML, four implementation modules, tests, lifecycle documents and this report. Updated monitoring, modeling and README. Branch is `main`, with a clean working tree after the report checkpoint and no remote configured. Generated artifacts and databases remain ignored.
+`874e69f` implements point-in-time adaptive retraining and the journaled model lifecycle. The executable real experiments started at this revision. Follow-up changes include schema-compatible recovery, matched-run validation and tests. Added retraining TOML, four implementation modules, tests, lifecycle documents and this report. Updated monitoring, modeling and README. Branch is `main`, with a clean working tree after the report checkpoint and no remote configured. Generated artifacts and databases remain ignored.
 
 ## O. Acceptance criteria
 

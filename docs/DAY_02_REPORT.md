@@ -8,7 +8,7 @@
 
 ## B. Repository verification
 
-- Started on clean `main` at `40b1ecf`. RouteIQ AI was untouched.
+- Started on clean `main` at `d299496`. RouteIQ AI was untouched.
 - The initial Day 1 regression run passed all 13 tests.
 - Windows 11 Home, Python 3.12.6, Git 2.46.2.windows.1, Pytest 8.3.5 and Ruff 0.11.13.
 - MLflow 3.5.1, SQLAlchemy 2.0.44, scikit-learn 1.7.2, XGBoost 3.0.5, Matplotlib 3.10.7, NumPy 2.5.5, SciPy 1.18.1, Pandas 2.3.3 and Joblib 1.6.0. The complete resolved environment is in the generated `environment.txt` and each MLflow run.
@@ -91,9 +91,9 @@ The training command recorded **36.47 seconds** for data loading, tuning, final 
 
 ## M. Git checkpoint
 
-- `646d226` — Implement temporal model training and MLflow registry.
-- `fcac94a` — Pin SQLAlchemy for the MLflow SQLite backend.
-- `465e2d545c15ce9dcb9c5e0fa73220a7b2dc3ff7` — Handle a missing initial champion alias. This exact revision was recorded in all seven runs.
+- `2d9052b` — Implement temporal model training and MLflow registry.
+- `7e663b2` — Pin SQLAlchemy for the MLflow SQLite backend.
+- `d78dd7c8d353382ee5245145e6cf128de5f2501f` — Handle a missing initial champion alias. This exact revision was recorded in all seven runs.
 - Created five Python modules, training tests, two configuration files, and five Day 2 documentation files including this report. Updated the README, training dependencies, blueprint, architecture and roadmap.
 - The training checkpoint was clean on `main`. This report follows in a documentation checkpoint so it can cite the immutable training revision. No remote is configured. Generated datasets, models, reports and tracked SQLite data stay ignored.
 
