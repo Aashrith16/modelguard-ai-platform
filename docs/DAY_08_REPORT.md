@@ -1,6 +1,6 @@
 # Day 8 portfolio deployment report
 
-The public demo implementation is ready for free static hosting. Render deployment and external HTTPS verification are pending because no secure Render authentication was configured in this environment. No hosting resource or paid instance was created. An actual public demo URL and hosting charges are therefore unavailable.
+The [ModelGuard AI public demo](https://modelguard-ai-demo.onrender.com) is deployed on Render as a static site. The reported deployment commit is `01de816`. Anonymous Chrome verified all seven public routes, direct navigation and refreshes, desktop and mobile layout, historical playback, drift feature exploration, benchmark values and recorded SHAP selection. Network monitoring observed only same-origin static requests, with no API calls, localhost dependencies or write requests. [Source repository](https://github.com/Aashrith16/modelguard-ai-platform)
 
 ## Architecture and evidence
 
@@ -24,8 +24,8 @@ Day 4 retains pooled F1 0.2180 static and 0.2441 adaptive, AP 0.1412 and 0.1960,
 
 Windows passed 64 Python tests. Ruff lint and formatting, TypeScript, ESLint, and both production builds passed. All three existing native Playwright workflows passed on an isolated Windows backend. The static Chrome smoke exercised all seven routes, direct navigation and refresh, playback, benchmark values, drift feature selection, read-only administrative controls, SHAP example selection and mobile layout. Its network guard observed no API calls, external requests or write methods. Updated local screenshots are under `artifacts/day08/screenshots/`. The existing Docker API passed live inference and SHAP smoke checks.
 
-Hosted verification is recorded in [repository checks](https://github.com/Aashrith16/modelguard-ai-platform/actions/workflows/checks.yml) and [container integration](https://github.com/Aashrith16/modelguard-ai-platform/actions/workflows/container-smoke.yml).
+On `01de816`, [repository checks](https://github.com/Aashrith16/modelguard-ai-platform/actions/runs/46863400057) and [container integration](https://github.com/Aashrith16/modelguard-ai-platform/actions/runs/46863398958) passed. The closure changes only documentation and the repository's About link. [Current hosted runs](https://github.com/Aashrith16/modelguard-ai-platform/actions)
 
 ## Hosting configuration
 
-`render.yaml` defines one static site with root `frontend`, build command `npm ci && npm run build:demo`, publish directory `dist-demo`, Node 24.19.0 and an SPA rewrite. The security policy denies connections, form submissions and embedding. The API is outside the deployed artifact. Render Static Sites use free included bandwidth and pipeline minutes when used in a free workspace. This phase incurred no hosting charges. [Exact deployment steps](PUBLIC_DEMO_GUIDE.md) · [Render static hosting](https://render.com/docs/static-sites)
+`render.yaml` defines one static site with root `frontend`, build command `npm ci && npm run build:demo`, publish directory `dist-demo`, Node 24.19.0 and an SPA rewrite. The configured security policy denies connections, form submissions and embedding. The unrestricted FastAPI backend and live model operations remain local. Render Static Sites use free included bandwidth and pipeline minutes when used in a free workspace. Closure created no hosting resources. [Deployment steps](PUBLIC_DEMO_GUIDE.md) · [Render static hosting](https://render.com/docs/static-sites)

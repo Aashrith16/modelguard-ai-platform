@@ -1,6 +1,6 @@
 # Resume and interview guide
 
-[ModelGuard AI source repository](https://github.com/Aashrith16/modelguard-ai-platform)
+[Public read-only demo](https://modelguard-ai-demo.onrender.com) · [ModelGuard AI source repository](https://github.com/Aashrith16/modelguard-ai-platform)
 
 [Portfolio demo build and walkthrough](PUBLIC_DEMO_GUIDE.md)
 
@@ -40,4 +40,4 @@ The final holdout compared v1 and historically approved v2 separately. V1 had RO
 - **Can drift identify concept drift?** Changes in input or score distributions do not establish a change in the conditional label relationship. Verify performance using matching, released labels and investigate external causes separately.
 - **Why a shadow gate and rollback?** Offline advancement can fail on later data. Shadow scores future matched rows without changing production; rollback uses an approved version and verifies it before updating the serving alias.
 - **What did SHAP and calibration show?** SHAP contributions reproduced model log odds. Calibration and risk–coverage measured uncertainty separately. Distance-based abstention removed 226 observations and increased accepted error, so it remained opt-in.
-- **What trade-offs remain?** One worker and SQLite simplify a reproducible local workflow. A public deployment would require access controls, broader dependency migration, operational safeguards and prospective model validation. Hosted CI still needs a published repository and verified workflow run.
+- **What trade-offs remain?** One worker and SQLite simplify a reproducible local workflow. The public static demo uses recorded evidence. Hosting the full ML backend would require access controls, broader dependency migration, operational safeguards and prospective model validation. [Hosted CI](https://github.com/Aashrith16/modelguard-ai-platform/actions)

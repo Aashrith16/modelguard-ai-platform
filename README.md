@@ -1,8 +1,8 @@
 # ModelGuard AI — Self-Healing ML & Intelligent Model Observability Platform
 
-[GitHub repository](https://github.com/Aashrith16/modelguard-ai-platform) · [GitHub Actions](https://github.com/Aashrith16/modelguard-ai-platform/actions)
+[**Open the public demo**](https://modelguard-ai-demo.onrender.com) · [GitHub repository](https://github.com/Aashrith16/modelguard-ai-platform) · [GitHub Actions](https://github.com/Aashrith16/modelguard-ai-platform/actions)
 
-The [static portfolio demo build](docs/PUBLIC_DEMO_GUIDE.md) lets visitors explore recorded benchmark, drift, lifecycle and SHAP evidence. Run the full local application for live predictions and model operations.
+The public demo is read-only and lets visitors explore recorded benchmark, drift, lifecycle and SHAP evidence. Run the full local application for live predictions, retraining, shadow jobs and rollback. [Demo guide](docs/PUBLIC_DEMO_GUIDE.md)
 
 Machine learning models can degrade when incoming data and outcomes move away from the training distribution. ModelGuard provides a local observability and retraining workflow that records predictions first, verifies performance when labels arrive, and keeps the serving model in place until a challenger passes independent checks.
 
